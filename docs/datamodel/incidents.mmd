@@ -1,0 +1,78 @@
+%%{init: {'theme':'base','themeCSS':'.row-rect-odd path,.row-rect-even path{fill:#a39fc6 !important;} .row-rect-odd rect,.row-rect-even rect{fill:#a39fc6 !important;} .entityBox{fill:#a39fc6 !important;}','themeVariables':{'fontFamily':'Arial, Helvetica, sans-serif','fontSize':'18px','primaryColor':'#a39fc6','primaryTextColor':'#111111','primaryBorderColor':'#1a1a1a','lineColor':'#a9a2dc','secondaryColor':'#a39fc6','tertiaryColor':'#ffffff','edgeLabelBackground':'#ffffff','attributeBackgroundColorOdd':'#a39fc6','attributeBackgroundColorEven':'#a39fc6'}}}%%
+erDiagram
+    incident {
+        bigint id PK
+        varchar(150) title
+        text description
+        geography location
+        varchar(250) address_text
+        int municipality_id FK
+        smallint type_id FK
+        smallint status_id FK
+        boolean is_public
+        bigint created_by FK
+        bigint managed_by FK
+        timestamptz created_at
+        timestamptz due_at
+        timestamptz resolved_at
+        timestamptz updated_at
+    }
+    incident_status_history {
+        bigint id PK
+        bigint incident_id FK
+        smallint from_status_id FK
+        smallint to_status_id FK
+        bigint changed_by FK
+        timestamptz changed_at
+        varchar(500) comment
+    }
+    incident_assignment {
+        bigint id PK
+        bigint incident_id FK
+        bigint agent_id FK
+        bigint assigned_by FK
+        timestamptz assigned_at
+        timestamptz unassigned_at
+        varchar(500) note
+    }
+    incident_support {
+        bigint incident_id PK, FK
+        bigint user_id PK, FK
+        timestamptz joined_at
+        timestamptz withdrawn_at
+    }
+    attachment {
+        bigint id PK
+        bigint incident_id FK
+        bigint uploaded_by FK
+        varchar(300) file_path
+        varchar(100) content_type
+        bigint size_bytes
+        char(64) sha256
+        timestamptz uploaded_at
+    }
+    app_user {
+        bigint id PK
+    }
+    incident_status {
+        smallint id PK
+    }
+    incident_type {
+        smallint id PK
+    }
+    municipality {
+        int id PK
+    }
+    municipality ||--o{ incident : "municipality_id"
+    incident_type ||--o{ incident : "type_id"
+    incident_status ||--o{ incident : "status_id"
+    app_user ||--o{ incident : "created_by"
+    app_user |o--o{ incident : "managed_by"
+    incident ||--o{ incident_status_history : "incident_id"
+    incident_status |o--o{ incident_status_history : "from_status_id"
+    incident_status ||--o{ incident_status_history : "to_status_id"
+    incident ||--o{ incident_assignment : "incident_id"
+    app_user ||--o{ incident_assignment : "agent_id"
+    incident ||--o{ incident_support : "incident_id"
+    app_user ||--o{ incident_support : "user_id"
+    incident ||--o{ attachment : "incident_id"

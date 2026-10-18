@@ -1,0 +1,75 @@
+%%{init: {'theme':'base','themeCSS':'.row-rect-odd path,.row-rect-even path{fill:#a39fc6 !important;} .row-rect-odd rect,.row-rect-even rect{fill:#a39fc6 !important;} .entityBox{fill:#a39fc6 !important;}','themeVariables':{'fontFamily':'Arial, Helvetica, sans-serif','fontSize':'18px','primaryColor':'#a39fc6','primaryTextColor':'#111111','primaryBorderColor':'#1a1a1a','lineColor':'#a9a2dc','secondaryColor':'#a39fc6','tertiaryColor':'#ffffff','edgeLabelBackground':'#ffffff','attributeBackgroundColorOdd':'#a39fc6','attributeBackgroundColorEven':'#a39fc6'}}}%%
+erDiagram
+    filing {
+        bigint id PK
+        bigint incident_id FK
+        smallint procedure_id FK
+        bigint author_id FK
+        bigint parent_filing_id FK
+        boolean is_main
+        varchar(30) registration_number UK
+        timestamptz registered_at
+        timestamptz due_at
+        text content
+        varchar(300) pdf_path
+        varchar(300) receipt_path
+        char(64) pdf_sha256
+        timestamptz created_at
+    }
+    filing_attachment {
+        bigint filing_id PK, FK
+        bigint attachment_id PK, FK
+    }
+    filing_response {
+        bigint id PK
+        bigint filing_id FK
+        bigint responded_by FK
+        text body
+        boolean is_final
+        timestamptz responded_at
+    }
+    ai_recommendation {
+        bigint id PK
+        bigint incident_id FK
+        bigint user_id FK
+        bigint filing_id FK
+        jsonb facts
+        varchar(30) prompt_version
+        varchar(80) model_name
+        jsonb raw_response
+        smallint recommended_procedure_id FK
+        text justification
+        varchar(100) cited_article
+        jsonb alternatives
+        recommendation_validation validation
+        varchar(300) validation_reason
+        boolean fallback_used
+        timestamptz created_at
+        bigint reviewed_by FK
+        timestamptz reviewed_at
+        bigint resulting_filing_id FK
+    }
+    app_user {
+        bigint id PK
+    }
+    attachment {
+        bigint id PK
+    }
+    incident {
+        bigint id PK
+    }
+    procedure {
+        smallint id PK
+    }
+    incident ||--o{ filing : "incident_id"
+    procedure ||--o{ filing : "procedure_id"
+    app_user ||--o{ filing : "author_id"
+    filing |o--o{ filing : "parent_filing_id"
+    filing ||--o{ filing_attachment : "filing_id"
+    attachment ||--o{ filing_attachment : "attachment_id"
+    filing ||--o{ filing_response : "filing_id"
+    incident ||--o{ ai_recommendation : "incident_id"
+    app_user ||--o{ ai_recommendation : "user_id"
+    filing |o--o{ ai_recommendation : "filing_id"
+    procedure |o--o{ ai_recommendation : "recommended_procedure_id"
+    filing |o--o{ ai_recommendation : "resulting_filing_id"

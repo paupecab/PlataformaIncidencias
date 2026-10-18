@@ -1,0 +1,57 @@
+%%{init: {'theme':'base','themeCSS':'.row-rect-odd path,.row-rect-even path{fill:#a39fc6 !important;} .row-rect-odd rect,.row-rect-even rect{fill:#a39fc6 !important;} .entityBox{fill:#a39fc6 !important;}','themeVariables':{'fontFamily':'Arial, Helvetica, sans-serif','fontSize':'18px','primaryColor':'#a39fc6','primaryTextColor':'#111111','primaryBorderColor':'#1a1a1a','lineColor':'#a9a2dc','secondaryColor':'#a39fc6','tertiaryColor':'#ffffff','edgeLabelBackground':'#ffffff','attributeBackgroundColorOdd':'#a39fc6','attributeBackgroundColorEven':'#a39fc6'}}}%%
+erDiagram
+    municipality {
+        int id PK
+        varchar(5) ine_code UK
+        varchar(100) name
+    }
+    incident_status {
+        smallint id PK
+        varchar(30) code UK
+        varchar(100) name
+        smallint sort_order
+        boolean is_final
+    }
+    incident_type {
+        smallint id PK
+        varchar(30) code UK
+        varchar(100) name
+    }
+    legal_norm {
+        int id PK
+        varchar(200) name
+        varchar(50) article
+        varchar(500) url
+    }
+    procedure {
+        smallint id PK
+        varchar(40) code UK
+        varchar(150) name
+        text description
+        procedure_kind kind
+        varchar(300) template_path
+        int legal_norm_id FK
+        boolean requires_overdue
+        int max_days_to_act
+        boolean active
+    }
+    procedure_next {
+        smallint procedure_id PK, FK
+        smallint next_procedure_id PK, FK
+    }
+    legal_deadline {
+        int id PK
+        int municipality_id FK
+        smallint incident_type_id FK
+        smallint procedure_id FK
+        int days
+        boolean business_days
+        int legal_norm_id FK
+    }
+    legal_norm ||--o{ procedure : "legal_norm_id"
+    procedure ||--o{ procedure_next : "procedure_id"
+    procedure ||--o{ procedure_next : "next_procedure_id"
+    municipality ||--o{ legal_deadline : "municipality_id"
+    incident_type ||--o{ legal_deadline : "incident_type_id"
+    procedure ||--o{ legal_deadline : "procedure_id"
+    legal_norm ||--o{ legal_deadline : "legal_norm_id"

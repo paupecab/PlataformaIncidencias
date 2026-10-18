@@ -1,0 +1,34 @@
+%%{init: {'theme':'base','themeCSS':'.row-rect-odd path,.row-rect-even path{fill:#a39fc6 !important;} .row-rect-odd rect,.row-rect-even rect{fill:#a39fc6 !important;} .entityBox{fill:#a39fc6 !important;}','themeVariables':{'fontFamily':'Arial, Helvetica, sans-serif','fontSize':'18px','primaryColor':'#a39fc6','primaryTextColor':'#111111','primaryBorderColor':'#1a1a1a','lineColor':'#a9a2dc','secondaryColor':'#a39fc6','tertiaryColor':'#ffffff','edgeLabelBackground':'#ffffff','attributeBackgroundColorOdd':'#a39fc6','attributeBackgroundColorEven':'#a39fc6'}}}%%
+erDiagram
+    forum_post {
+        bigint id PK
+        bigint incident_id FK
+        bigint author_id FK
+        bigint parent_post_id FK
+        text body
+        post_status status
+        timestamptz created_at
+        timestamptz edited_at
+        bigint moderated_by FK
+        timestamptz moderated_at
+        varchar(300) moderation_reason
+    }
+    forum_report {
+        bigint id PK
+        bigint post_id FK
+        bigint reporter_id FK
+        varchar(300) reason
+        timestamptz created_at
+        bigint resolved_by FK
+        timestamptz resolved_at
+    }
+    app_user {
+        bigint id PK
+    }
+    incident {
+        bigint id PK
+    }
+    incident ||--o{ forum_post : "incident_id"
+    app_user ||--o{ forum_post : "author_id"
+    forum_post |o--o{ forum_post : "parent_post_id"
+    forum_post ||--o{ forum_report : "post_id"

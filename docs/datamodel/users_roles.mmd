@@ -1,0 +1,50 @@
+%%{init: {'theme':'base','themeCSS':'.row-rect-odd path,.row-rect-even path{fill:#a39fc6 !important;} .row-rect-odd rect,.row-rect-even rect{fill:#a39fc6 !important;} .entityBox{fill:#a39fc6 !important;}','themeVariables':{'fontFamily':'Arial, Helvetica, sans-serif','fontSize':'18px','primaryColor':'#a39fc6','primaryTextColor':'#111111','primaryBorderColor':'#1a1a1a','lineColor':'#a9a2dc','secondaryColor':'#a39fc6','tertiaryColor':'#ffffff','edgeLabelBackground':'#ffffff','attributeBackgroundColorOdd':'#a39fc6','attributeBackgroundColorEven':'#a39fc6'}}}%%
+erDiagram
+    role {
+        smallint id PK
+        varchar(30) code UK
+        varchar(200) description
+    }
+    permission {
+        smallint id PK
+        varchar(60) code UK
+        varchar(200) description
+    }
+    role_permission {
+        smallint role_id PK, FK
+        smallint permission_id PK, FK
+    }
+    app_user {
+        bigint id PK
+        varchar(50) username UK
+        varchar(254) email UK
+        varchar(50) alias
+        smallint role_id FK
+        varchar(100) password_hash
+        timestamptz password_changed_at
+        varchar(64) keycloak_id UK
+        boolean enabled
+        timestamptz created_at
+    }
+    password_reset_token {
+        bigint id PK
+        bigint user_id FK
+        varchar(64) token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+        timestamptz created_at
+    }
+    device_token {
+        bigint id PK
+        bigint user_id FK
+        varchar(512) token UK
+        varchar(20) platform
+        timestamptz created_at
+        timestamptz last_seen_at
+        timestamptz revoked_at
+    }
+    role ||--o{ role_permission : "role_id"
+    permission ||--o{ role_permission : "permission_id"
+    role ||--o{ app_user : "role_id"
+    app_user ||--o{ password_reset_token : "user_id"
+    app_user ||--o{ device_token : "user_id"
