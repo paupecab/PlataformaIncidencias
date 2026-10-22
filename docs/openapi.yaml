@@ -1,0 +1,391 @@
+openapi: 3.0.3
+info:
+  title: API Plataforma de incidencias ciudadanas
+  version: 0.1.0
+  description: |
+    Contrato de la API REST compartido por el backend,  la app
+    Android y el panel web. Alcanza hasta la Fase 2, autenticación y base del sistema.
+
+    ## Convenciones
+    - Rutas en inglés, en plural y bajo `/api/v1/...`.
+    - JSON en `camelCase`.
+    - Fechas en ISO 8601 con zona horaria `yyyy-mm-ddThh:mm:ss+hh:mm`. Ej.: 2026-11-09T10:30:00+01:00.
+    - Catálogos como objeto `{ code, name }`: `code` en inglés y `name` en español para mostrar al usuario.
+    - Errores en formato RFC 7807 (`application/problem+json`), que Spring soporta con `ProblemDetail`.
+    - Listados paginados con `page` (empieza en 0) y `size`.
+    - Ordenación con `sort=campo,dirección`. Ej.: `supportCount,desc`.
+    - Autenticación con `Authorization: Bearer <accessToken>` (JWT propio
+      emitido por el backend).
+    - El municipio forma parte del modelo desde el inicio para que la
+      plataforma sea escalable, aunque el MVP solo configure Madrid.
+
+    ## Alcance actual
+    - registro
+    - login 
+    - recuperación de contraseña
+    - perfil del usuario autenticado
+    
+    ## Alcance futuro
+    - notificaciones
+    - gestion de usuarios y agentes
+    - catalogos
+    - incidencias
+    - tramitacion
+    - apoyos
+    - escritos
+    - IA
+    - foro
+
+    El control de acceso por rol se apoya en el campo `role` que devuelven el login y el perfil. El resto de la API se
+    irá añadiendo por fases.
+    
+    ## Reglas de cambio
+    Todo cambio de este fichero lo revisan los tres integrantes del equipo.
+  contact:
+    name: Equipo del proyecto intermodular
+servers:
+  - url: http://localhost:8080
+    description: Desarrollo local
+security:
+  - bearerAuth: [ ]
+tags:
+  - name: Auth
+    description: Registro, login, recuperación de contraseña y Cl@ve simulado
+  - name: Account
+    description: Perfil propio, dispositivos y vinculación de cuenta
+paths:
+  /api/v1/auth/register:
+    post:
+      tags:
+        - Auth
+      operationId: registerUser
+      summary: Registrar un ciudadano
+      description: |
+        Crea una cuenta nueva. El rol se asigna siempre como `CITIZEN`; el
+        cliente no puede elegirlo. El nombre de usuario y el correo son únicos
+        sin distinguir mayúsculas de minúsculas.
+      security: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              username: ciudadano.kane
+              email: cfk@email.com
+              password: RoseBud123
+              alias: Charles Foster Kane
+      responses:
+        '201':
+          description: Usuario creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Auth
+      operationId: login
+      summary: Iniciar sesión
+      description: |
+        Valida las credenciales y devuelve un token de acceso. El campo
+        `identifier` acepta el nombre de usuario o el correo.
+      security: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              identifier: ciudadano.kane
+              password: RoseBud123
+      responses:
+        '200':
+          description: Credenciales correctas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthToken'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/password-reset/request:
+    post:
+      tags:
+        - Auth
+      operationId: requestPasswordReset
+      summary: Pedir la recuperación de contraseña
+      description: |
+        Si el correo pertenece a una cuenta, se envía un enlace con un token de
+        un solo uso y caducidad corta. En la base de datos solo se guarda su
+        hash en `password_reset_token`. La respuesta es siempre `202`,
+        exista o no la cuenta, para no revelar qué correos están registrados.
+      security: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+            example:
+              email: cfk@email.com
+      responses:
+        '202':
+          description: Solicitud aceptada
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/auth/password-reset/confirm:
+    post:
+      tags:
+        - Auth
+      operationId: confirmPasswordReset
+      summary: Establecer una contraseña nueva con el token recibido
+      description: |
+        Cambia la contraseña si el token es válido, no ha caducado y no se ha
+        usado antes. Un token inválido, caducado o ya usado devuelve `400`.
+      security: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+      responses:
+        '204':
+          description: Contraseña actualizada
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/users/me:
+    get:
+      tags:
+        - Account
+      operationId: getCurrentUser
+      summary: Ver mi perfil
+      responses:
+        '200':
+          description: Usuario autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    ValidationError:
+      description: Datos de entrada no válidos
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Datos no válidos
+            status: 400
+            detail: Hay campos con errores.
+            instance: /api/v1/incidents
+            errors:
+              - field: title
+                message: no puede estar vacío
+    Unauthorized:
+      description: Falta el token o no es válido, o las credenciales son incorrectas
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: No autenticado
+            status: 401
+            detail: Credenciales incorrectas o token no válido.
+            instance: /api/v1/auth/login
+    Conflict:
+      description: Conflicto con el estado actual del recurso -> duplicado, transición no permitida, condición
+        no cumplida,etc.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Conflicto
+            status: 409
+            detail: El nombre de usuario ya está en uso.
+            instance: /api/v1/auth/register
+  schemas:
+    Problem:
+      type: object
+      description: Error según RFC 7807, con la lista opcional `errors` para validaciones.
+      required:
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+          example: Datos no válidos
+        status:
+          type: integer
+          example: 400
+        detail:
+          type: string
+        instance:
+          type: string
+        errors:
+          type: array
+          description: Errores por campo solo en validaciones.
+          items:
+            $ref: '#/components/schemas/FieldError'
+    FieldError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          example: title
+        message:
+          type: string
+          example: no puede estar vacío
+    RegisterRequest:
+      type: object
+      required:
+        - username
+        - email
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: ^[A-Za-z0-9._-]+$
+          example: ciudadano.kane
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: cfk@email.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+          description: Máximo 72 caracteres por ser el límite práctico de BCrypt.
+        alias:
+          type: string
+          maxLength: 50
+          description: Nombre público opcional.
+          example: Charles Foster Kane
+    LoginRequest:
+      type: object
+      required:
+        - identifier
+        - password
+      properties:
+        identifier:
+          type: string
+          description: Nombre de usuario o correo.
+          example: ciudadano.kane
+        password:
+          type: string
+          format: password
+    PasswordResetRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+    PasswordResetConfirm:
+      type: object
+      required:
+        - token
+        - newPassword
+      properties:
+        token:
+          type: string
+          description: Token recibido en el enlace del correo.
+        newPassword:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+    AuthToken:
+      type: object
+      required:
+        - accessToken
+        - tokenType
+        - expiresIn
+        - user
+      properties:
+        accessToken:
+          type: string
+          description: JWT que se envía en la cabecera `Authorization`.
+        tokenType:
+          type: string
+          enum:
+            - Bearer
+        expiresIn:
+          type: integer
+          description: Segundos hasta que caduca el token.
+          example: 3600
+        user:
+          $ref: '#/components/schemas/User'
+    User:
+      type: object
+      required:
+        - id
+        - username
+        - email
+        - role
+        - createdAt
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 7
+        username:
+          type: string
+          example: ciudadano.kane
+        email:
+          type: string
+          format: email
+        alias:
+          type: string
+          nullable: true
+        role:
+          $ref: '#/components/schemas/CodeName'
+        createdAt:
+          type: string
+          format: date-time
+    CodeName:
+      type: object
+      description: Elemento de catálogo. `code` para la lógica, `name` para mostrar.
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+          example: OPEN
+        name:
+          type: string
+          example: Abierta
