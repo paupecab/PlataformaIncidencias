@@ -1,0 +1,255 @@
+erDiagram
+    role {
+        smallint id PK
+        varchar(30) code UK
+        varchar(200) description
+    }
+    permission {
+        smallint id PK
+        varchar(60) code UK
+        varchar(200) description
+    }
+    role_permission {
+        smallint role_id PK, FK
+        smallint permission_id PK, FK
+    }
+    app_user {
+        bigint id PK
+        varchar(50) username UK
+        varchar(254) email UK
+        varchar(50) alias
+        smallint role_id FK
+        varchar(100) password_hash
+        timestamptz password_changed_at
+        varchar(64) keycloak_id UK
+        boolean enabled
+        timestamptz created_at
+    }
+    password_reset_token {
+        bigint id PK
+        bigint user_id FK
+        varchar(64) token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+        timestamptz created_at
+    }
+    device_token {
+        bigint id PK
+        bigint user_id FK
+        varchar(512) token UK
+        varchar(20) platform
+        timestamptz created_at
+        timestamptz last_seen_at
+        timestamptz revoked_at
+    }
+    municipality {
+        int id PK
+        varchar(5) ine_code UK
+        varchar(100) name
+    }
+    incident_status {
+        smallint id PK
+        varchar(30) code UK
+        varchar(100) name
+        smallint sort_order
+        boolean is_final
+    }
+    incident_type {
+        smallint id PK
+        varchar(30) code UK
+        varchar(100) name
+    }
+    legal_norm {
+        int id PK
+        varchar(200) name
+        varchar(50) article
+        varchar(500) url
+    }
+    procedure {
+        smallint id PK
+        varchar(40) code UK
+        varchar(150) name
+        text description
+        procedure_kind kind
+        varchar(300) template_path
+        int legal_norm_id FK
+        boolean requires_overdue
+        int max_days_to_act
+        boolean active
+    }
+    procedure_next {
+        smallint procedure_id PK, FK
+        smallint next_procedure_id PK, FK
+    }
+    legal_deadline {
+        int id PK
+        int municipality_id FK
+        smallint incident_type_id FK
+        smallint procedure_id FK
+        int days
+        boolean business_days
+        int legal_norm_id FK
+    }
+    incident {
+        bigint id PK
+        varchar(150) title
+        text description
+        geography location
+        varchar(250) address_text
+        int municipality_id FK
+        smallint type_id FK
+        smallint status_id FK
+        boolean is_public
+        bigint created_by FK
+        bigint managed_by FK
+        timestamptz created_at
+        timestamptz due_at
+        timestamptz resolved_at
+        timestamptz updated_at
+    }
+    incident_status_history {
+        bigint id PK
+        bigint incident_id FK
+        smallint from_status_id FK
+        smallint to_status_id FK
+        bigint changed_by FK
+        timestamptz changed_at
+        varchar(500) comment
+    }
+    incident_assignment {
+        bigint id PK
+        bigint incident_id FK
+        bigint agent_id FK
+        bigint assigned_by FK
+        timestamptz assigned_at
+        timestamptz unassigned_at
+        varchar(500) note
+    }
+    incident_support {
+        bigint incident_id PK, FK
+        bigint user_id PK, FK
+        timestamptz joined_at
+        timestamptz withdrawn_at
+    }
+    attachment {
+        bigint id PK
+        bigint incident_id FK
+        bigint uploaded_by FK
+        varchar(300) file_path
+        varchar(100) content_type
+        bigint size_bytes
+        char(64) sha256
+        timestamptz uploaded_at
+    }
+    filing {
+        bigint id PK
+        bigint incident_id FK
+        smallint procedure_id FK
+        bigint author_id FK
+        bigint parent_filing_id FK
+        boolean is_main
+        varchar(30) registration_number UK
+        timestamptz registered_at
+        timestamptz due_at
+        text content
+        varchar(300) pdf_path
+        varchar(300) receipt_path
+        char(64) pdf_sha256
+        timestamptz created_at
+    }
+    filing_attachment {
+        bigint filing_id PK, FK
+        bigint attachment_id PK, FK
+    }
+    filing_response {
+        bigint id PK
+        bigint filing_id FK
+        bigint responded_by FK
+        text body
+        boolean is_final
+        timestamptz responded_at
+    }
+    ai_recommendation {
+        bigint id PK
+        bigint incident_id FK
+        bigint user_id FK
+        bigint filing_id FK
+        jsonb facts
+        varchar(30) prompt_version
+        varchar(80) model_name
+        jsonb raw_response
+        smallint recommended_procedure_id FK
+        text justification
+        varchar(100) cited_article
+        jsonb alternatives
+        recommendation_validation validation
+        varchar(300) validation_reason
+        boolean fallback_used
+        timestamptz created_at
+        bigint reviewed_by FK
+        timestamptz reviewed_at
+        bigint resulting_filing_id FK
+    }
+    forum_post {
+        bigint id PK
+        bigint incident_id FK
+        bigint author_id FK
+        bigint parent_post_id FK
+        text body
+        post_status status
+        timestamptz created_at
+        timestamptz edited_at
+        bigint moderated_by FK
+        timestamptz moderated_at
+        varchar(300) moderation_reason
+    }
+    forum_report {
+        bigint id PK
+        bigint post_id FK
+        bigint reporter_id FK
+        varchar(300) reason
+        timestamptz created_at
+        bigint resolved_by FK
+        timestamptz resolved_at
+    }
+    role ||--o{ role_permission : "role_id"
+    permission ||--o{ role_permission : "permission_id"
+    role ||--o{ app_user : "role_id"
+    app_user ||--o{ password_reset_token : "user_id"
+    app_user ||--o{ device_token : "user_id"
+    legal_norm ||--o{ procedure : "legal_norm_id"
+    procedure ||--o{ procedure_next : "procedure_id"
+    procedure ||--o{ procedure_next : "next_procedure_id"
+    municipality ||--o{ legal_deadline : "municipality_id"
+    incident_type ||--o{ legal_deadline : "incident_type_id"
+    procedure ||--o{ legal_deadline : "procedure_id"
+    legal_norm ||--o{ legal_deadline : "legal_norm_id"
+    municipality ||--o{ incident : "municipality_id"
+    incident_type ||--o{ incident : "type_id"
+    incident_status ||--o{ incident : "status_id"
+    app_user ||--o{ incident : "created_by"
+    app_user |o--o{ incident : "managed_by"
+    incident ||--o{ incident_status_history : "incident_id"
+    incident_status |o--o{ incident_status_history : "from_status_id"
+    incident_status ||--o{ incident_status_history : "to_status_id"
+    incident ||--o{ incident_assignment : "incident_id"
+    app_user ||--o{ incident_assignment : "agent_id"
+    incident ||--o{ incident_support : "incident_id"
+    app_user ||--o{ incident_support : "user_id"
+    incident ||--o{ attachment : "incident_id"
+    incident ||--o{ filing : "incident_id"
+    procedure ||--o{ filing : "procedure_id"
+    app_user ||--o{ filing : "author_id"
+    filing |o--o{ filing : "parent_filing_id"
+    filing ||--o{ filing_attachment : "filing_id"
+    attachment ||--o{ filing_attachment : "attachment_id"
+    filing ||--o{ filing_response : "filing_id"
+    incident ||--o{ ai_recommendation : "incident_id"
+    app_user ||--o{ ai_recommendation : "user_id"
+    filing |o--o{ ai_recommendation : "filing_id"
+    procedure |o--o{ ai_recommendation : "recommended_procedure_id"
+    filing |o--o{ ai_recommendation : "resulting_filing_id"
+    incident ||--o{ forum_post : "incident_id"
+    app_user ||--o{ forum_post : "author_id"
+    forum_post |o--o{ forum_post : "parent_post_id"
+    forum_post ||--o{ forum_report : "post_id"
