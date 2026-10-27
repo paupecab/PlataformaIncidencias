@@ -54,7 +54,7 @@ de este criterio debe comprobar su compatibilidad con Gradle y AGP y volver
 a validar la compilación.
 
 La guía de puesta en marcha y el detalle del entorno se mantienen en
-[`android/README.md`](../../android/README.md).
+[`android/README.md`](../../../android/README.md).
 
 ## Evidencias de validación
 
