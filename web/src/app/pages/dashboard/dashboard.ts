@@ -5,6 +5,8 @@ import { IncidenciasService } from '../../services/incidencias';
 import { Incidencia } from '../../models/incidencia';
 import { ComentariosService } from '../../services/comentarios';
 import { Comentario } from '../../models/comentario';
+import { ActividadesService } from '../../services/actividades';
+import { Actividad } from '../../models/actividad';
 
 @Component({
   imports: [FormsModule],
@@ -13,6 +15,7 @@ import { Comentario } from '../../models/comentario';
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
+  actividades: Actividad[] = [];
   comentarios: Comentario[] = [];
   nuevoComentario = '';
   incidencias: Incidencia[] = [];
@@ -22,6 +25,7 @@ export class Dashboard {
     this.incidenciaSeleccionada =
       this.incidencias.find(incidencia => incidencia.id === id) ?? null;
     this.cargarComentarios(id);
+    this.cargarActividades(id);
   }
 
   volverAlListado(): void {
@@ -30,7 +34,8 @@ export class Dashboard {
 
   constructor(
     private incidenciasService: IncidenciasService, 
-    private comentariosService: ComentariosService
+    private comentariosService: ComentariosService,
+    private actividadesService: ActividadesService
   ) {
     this.incidencias = this.incidenciasService.obtenerTodas();
   }
@@ -80,6 +85,7 @@ incidenciasFiltradas() {
 }
 
 
+
 cambiarEstado(id: number, nuevoEstado: string): void {
   const estadosValidos = [
     'Pendiente',
@@ -87,15 +93,43 @@ cambiarEstado(id: number, nuevoEstado: string): void {
     'Resuelta',
   ] as const;
 
-  if (!estadosValidos.includes(nuevoEstado as typeof estadosValidos[number])) {
+  if (!estadosValidos.includes(
+    nuevoEstado as typeof estadosValidos[number]
+  )) {
     return;
   }
+
+  const incidencia = this.incidencias.find(
+    item => item.id === id
+  );
+
+  if (!incidencia || incidencia.estado === nuevoEstado) {
+    return;
+  }
+
+  const estadoAnterior = incidencia.estado;
 
   this.incidenciasService.cambiarEstado(
     id,
     nuevoEstado as typeof estadosValidos[number]
   );
+
+  this.actividadesService.registrar({
+    id: Date.now(),
+    incidenciaId: id,
+    tipo: 'Cambio de estado',
+    descripcion: `El estado ha cambiado de ${estadoAnterior} a ${nuevoEstado}.`,
+    autor: 'Administrador',
+    rol: 'Administrador',
+    fecha: new Date().toLocaleDateString('es-ES')
+  });
+
+  if (this.incidenciaSeleccionada?.id === id) {
+    this.cargarActividades(id);
+  }
 }
+
+
 cambiarPrioridad(id: number, nuevaPrioridad: string): void {
   const prioridadesValidas = ['Alta', 'Media', 'Baja'] as const;
 
@@ -105,11 +139,36 @@ cambiarPrioridad(id: number, nuevaPrioridad: string): void {
     return;
   }
 
+  const incidencia = this.incidencias.find(
+    item => item.id === id
+  );
+
+  if (!incidencia || incidencia.prioridad === nuevaPrioridad) {
+    return;
+  }
+
+  const prioridadAnterior = incidencia.prioridad;
+
   this.incidenciasService.cambiarPrioridad(
     id,
     nuevaPrioridad as typeof prioridadesValidas[number]
   );
+
+  this.actividadesService.registrar({
+    id: Date.now(),
+    incidenciaId: id,
+    tipo: 'Cambio de prioridad',
+    descripcion: `La prioridad ha cambiado de ${prioridadAnterior} a ${nuevaPrioridad}.`,
+    autor: 'Administrador',
+    rol: 'Administrador',
+    fecha: new Date().toLocaleDateString('es-ES')
+  });
+
+  if (this.incidenciaSeleccionada?.id === id) {
+    this.cargarActividades(id);
+  }
 }
+
 agregarComentario(): void {
   if (!this.incidenciaSeleccionada) {
     return;
@@ -131,10 +190,22 @@ agregarComentario(): void {
   };
 
   this.comentariosService.añadir(comentario);
+  this.actividadesService.registrar({
+  id: Date.now() + 1,
+  incidenciaId: this.incidenciaSeleccionada.id,
+  tipo: 'Comentario',
+  descripcion: 'Se ha añadido un nuevo comentario interno.',
+  autor: 'Administrador',
+  rol: 'Administrador',
+  fecha: new Date().toLocaleDateString('es-ES')
+});
 
   this.cargarComentarios(this.incidenciaSeleccionada.id);
+  this.cargarActividades(this.incidenciaSeleccionada.id);
 
   this.nuevoComentario = '';
 }
-
+cargarActividades(incidenciaId: number): void {
+  this.actividades = this.actividadesService.obtenerPorIncidencia(incidenciaId);
+}
 }

@@ -113,7 +113,36 @@
           <h3>Descripción de la incidencia</h3>
           <p>{{ incidencia.descripcion }}</p>
         </div>
-        
+        <div class="activity-section">
+          <h3>Historial de actividad</h3>
+
+          @if (actividades.length > 0) {
+            <div class="activity-timeline">
+              @for (actividad of actividades; track actividad.id) {
+                <article class="activity-item">
+                  <div class="activity-marker"></div>
+
+                  <div class="activity-content">
+                    <div class="activity-header">
+                      <strong>{{ actividad.tipo }}</strong>
+                      <span>{{ actividad.fecha }}</span>
+                    </div>
+
+                    <p>{{ actividad.descripcion }}</p>
+
+                    <small>
+                      {{ actividad.autor }} · {{ actividad.rol }}
+                    </small>
+                  </div>
+                </article>
+              }
+            </div>
+          } @else {
+            <p class="no-activity">
+              Todavía no hay actividad registrada para esta incidencia.
+            </p>
+          } 
+        </div>
         <div class="comments-section">
           <h3>Comentarios internos</h3>
 
