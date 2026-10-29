@@ -92,7 +92,16 @@
 
           <article class="detail-card">
             <span>Prioridad</span>
-            <strong>{{ incidencia.prioridad }}</strong>
+
+            <select
+              [value]="incidencia.prioridad"
+              (change)="cambiarPrioridad(incidencia.id, $any($event.target).value)"
+              class="priority-select"
+            >
+              <option value="Alta">Alta</option>
+              <option value="Media">Media</option>
+              <option value="Baja">Baja</option>
+            </select>
           </article>
 
           <article class="detail-card">
@@ -100,109 +109,167 @@
             <strong>{{ incidencia.estado }}</strong>
           </article>
         </div>
-      </section>
-    }
-    <section class="incidents-section" id="incidencias">
-      <div class="section-heading">
-        <div>
-          <h2>Incidencias recientes</h2>
-          <p>Listado de incidencias comunicadas por los ciudadanos</p>
+        <div class="detail-description">
+          <h3>Descripción de la incidencia</h3>
+          <p>{{ incidencia.descripcion }}</p>
+        </div>
+        
+        <div class="comments-section">
+          <h3>Comentarios internos</h3>
+
+          @if (comentarios.length > 0) {
+            @for (comentario of comentarios; track comentario.id) {
+              <article class="comment-card">
+                <div class="comment-header">
+                  <strong>{{ comentario.autor }}</strong>
+                  <span>{{ comentario.rol }}</span>
+                </div>
+
+                <p>{{ comentario.texto }}</p>
+
+                <small>{{ comentario.fecha }}</small>
+              </article>
+            }
+          } @else {
+            <p class="no-comments">
+              Todavía no hay comentarios para esta incidencia.
+            </p>
+          }
           
-            <div class="search-container">
-                <input
-                    type="text"
-                    [(ngModel)]="busqueda"
-                    placeholder="Buscar por título o ubicación..."
-                    aria-label="Buscar incidencias por título o ubicación"
-                >
-            </div>
-            
-            <div class="filter-container">
-            <label for="estado">Filtrar por estado:</label>
+          <div class="new-comment">
+            <h4>Añadir comentario interno</h4>
 
-            <select
-                id="estado"
-                name="estado"
-                [(ngModel)]="estadoSeleccionado"
-            >
-                <option value="Todas">Todos los estados</option>
-                <option value="Pendiente">Pendiente</option>
-                <option value="En revisión">En revisión</option>
-                <option value="Resuelta">Resuelta</option>
-            </select>
-            </div>
+            <p class="comment-help">
+              Este comentario solo será visible para administradores y agentes.
+            </p>
 
+            <textarea
+              [(ngModel)]="nuevoComentario"
+              placeholder="Escribe una actualización sobre esta incidencia..."
+              rows="4"
+            ></textarea>
+
+            <div class="comment-actions">
+              <span>{{ nuevoComentario.length }} caracteres</span>
+
+              <button
+                type="button"
+                (click)="agregarComentario()"
+                [disabled]="!nuevoComentario.trim()"
+              >
+                Publicar comentario
+              </button>
+            </div>
+          </div>
 
         </div>
-      </div>
 
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Incidencia</th>
-              <th>Categoría</th>
-              <th>Ubicación</th>
-              <th>Fecha</th>
-              <th>Prioridad</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            @for (incidencia of incidenciasFiltradas(); track incidencia.id) {
-              <tr>
-                <td>
-                  <strong>{{ incidencia.titulo }}</strong>
-                  <small>#{{ incidencia.id }}</small>
-                </td>
-                <td>{{ incidencia.categoria }}</td>
-                <td>{{ incidencia.ubicacion }}</td>
-                <td>{{ incidencia.fecha }}</td>
-                <td>
-                  <span class="priority"
-                    [class.high]="incidencia.prioridad === 'Alta'"
-                    [class.medium]="incidencia.prioridad === 'Media'"
-                    [class.low]="incidencia.prioridad === 'Baja'">
-                    {{ incidencia.prioridad }}
-                  </span>
-                </td>
-                
-                <td>
-                <select
-                    [value]="incidencia.estado"
-                    (change)="cambiarEstado(incidencia.id, $any($event.target).value)"
-                    class="estado-select"
-                    [class.pendiente]="incidencia.estado === 'Pendiente'"
-                    [class.revision]="incidencia.estado === 'En revisión'"
-                    [class.resuelta]="incidencia.estado === 'Resuelta'"
-                >
-                    <option value="Pendiente">Pendiente</option>
-                    <option value="En revisión">En revisión</option>
-                    <option value="Resuelta">Resuelta</option>
-                </select>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="detail-button"
-                    (click)="verDetalle(incidencia.id)"
+      </section>
+    }
+    @else {
+    
+      <section class="incidents-section" id="incidencias">
+        <div class="section-heading">
+          <div>
+            <h2>Incidencias recientes</h2>
+            <p>Listado de incidencias comunicadas por los ciudadanos</p>
+            
+              <div class="search-container">
+                  <input
+                      type="text"
+                      [(ngModel)]="busqueda"
+                      placeholder="Buscar por título o ubicación..."
+                      aria-label="Buscar incidencias por título o ubicación"
                   >
-                    Ver detalle
-                  </button>
-                </td>
+              </div>
+              
+              <div class="filter-container">
+              <label for="estado">Filtrar por estado:</label>
 
-              </tr>
-            } @empty {
+              <select
+                  id="estado"
+                  name="estado"
+                  [(ngModel)]="estadoSeleccionado"
+              >
+                  <option value="Todas">Todos los estados</option>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="En revisión">En revisión</option>
+                  <option value="Resuelta">Resuelta</option>
+              </select>
+              </div>
+
+
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
               <tr>
-                <td colspan="7">No hay incidencias registradas.</td>
+                <th>Incidencia</th>
+                <th>Categoría</th>
+                <th>Ubicación</th>
+                <th>Fecha</th>
+                <th>Prioridad</th>
+                <th>Estado</th>
+                <th>Acciones</th>
               </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
+            </thead>
+
+            <tbody>
+              @for (incidencia of incidenciasFiltradas(); track incidencia.id) {
+                <tr>
+                  <td>
+                    <strong>{{ incidencia.titulo }}</strong>
+                    <small>#{{ incidencia.id }}</small>
+                  </td>
+                  <td>{{ incidencia.categoria }}</td>
+                  <td>{{ incidencia.ubicacion }}</td>
+                  <td>{{ incidencia.fecha }}</td>
+                  <td>
+                    <span class="priority"
+                      [class.high]="incidencia.prioridad === 'Alta'"
+                      [class.medium]="incidencia.prioridad === 'Media'"
+                      [class.low]="incidencia.prioridad === 'Baja'">
+                      {{ incidencia.prioridad }}
+                    </span>
+                  </td>
+                  
+                  <td>
+                  <select
+                      [value]="incidencia.estado"
+                      (change)="cambiarEstado(incidencia.id, $any($event.target).value)"
+                      class="estado-select"
+                      [class.pendiente]="incidencia.estado === 'Pendiente'"
+                      [class.revision]="incidencia.estado === 'En revisión'"
+                      [class.resuelta]="incidencia.estado === 'Resuelta'"
+                  >
+                      <option value="Pendiente">Pendiente</option>
+                      <option value="En revisión">En revisión</option>
+                      <option value="Resuelta">Resuelta</option>
+                  </select>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="detail-button"
+                      (click)="verDetalle(incidencia.id)"
+                    >
+                      Ver detalle
+                    </button>
+                  </td>
+
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">No hay incidencias registradas.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
   </main>
 
 </div>
