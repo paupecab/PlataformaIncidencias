@@ -2,6 +2,7 @@
 export interface Incidencia {
   id: number;
   titulo: string;
+  descripcion: string;
   categoria: string;
   ubicacion: string;
   fecha: string;

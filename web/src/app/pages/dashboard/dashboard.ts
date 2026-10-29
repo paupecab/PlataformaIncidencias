@@ -3,6 +3,8 @@ import { Component, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IncidenciasService } from '../../services/incidencias';
 import { Incidencia } from '../../models/incidencia';
+import { ComentariosService } from '../../services/comentarios';
+import { Comentario } from '../../models/comentario';
 
 @Component({
   imports: [FormsModule],
@@ -11,20 +13,29 @@ import { Incidencia } from '../../models/incidencia';
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
+  comentarios: Comentario[] = [];
+  nuevoComentario = '';
   incidencias: Incidencia[] = [];
     incidenciaSeleccionada: Incidencia | null = null;
 
   verDetalle(id: number): void {
     this.incidenciaSeleccionada =
       this.incidencias.find(incidencia => incidencia.id === id) ?? null;
+    this.cargarComentarios(id);
   }
 
   volverAlListado(): void {
     this.incidenciaSeleccionada = null;
   }
 
-  constructor(private incidenciasService: IncidenciasService) {
+  constructor(
+    private incidenciasService: IncidenciasService, 
+    private comentariosService: ComentariosService
+  ) {
     this.incidencias = this.incidenciasService.obtenerTodas();
+  }
+  cargarComentarios(incidenciaId: number): void {
+  this.comentarios = this.comentariosService.obtenerPorIncidencia(incidenciaId);
   }
   contarPorEstado(estado: string): number {
   return this.incidencias.filter(
@@ -35,7 +46,7 @@ export class Dashboard {
   logout(): void {
     this.logoutEvent.emit();
   }
-  
+ 
 busqueda = '';
 
 
@@ -85,7 +96,45 @@ cambiarEstado(id: number, nuevoEstado: string): void {
     nuevoEstado as typeof estadosValidos[number]
   );
 }
+cambiarPrioridad(id: number, nuevaPrioridad: string): void {
+  const prioridadesValidas = ['Alta', 'Media', 'Baja'] as const;
 
+  if (!prioridadesValidas.includes(
+    nuevaPrioridad as typeof prioridadesValidas[number]
+  )) {
+    return;
+  }
 
+  this.incidenciasService.cambiarPrioridad(
+    id,
+    nuevaPrioridad as typeof prioridadesValidas[number]
+  );
+}
+agregarComentario(): void {
+  if (!this.incidenciaSeleccionada) {
+    return;
+  }
+
+  const texto = this.nuevoComentario.trim();
+
+  if (!texto) {
+    return;
+  }
+
+  const comentario: Comentario = {
+    id: Date.now(),
+    incidenciaId: this.incidenciaSeleccionada.id,
+    autor: 'Administrador',
+    rol: 'Administrador',
+    texto: texto,
+    fecha: new Date().toLocaleDateString('es-ES')
+  };
+
+  this.comentariosService.añadir(comentario);
+
+  this.cargarComentarios(this.incidenciaSeleccionada.id);
+
+  this.nuevoComentario = '';
+}
 
 }
