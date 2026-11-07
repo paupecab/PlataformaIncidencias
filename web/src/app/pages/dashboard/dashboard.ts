@@ -1,5 +1,5 @@
 
-import { Component, output } from '@angular/core';
+import { Component, output, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IncidenciasService } from '../../services/incidencias';
 import { Incidencia } from '../../models/incidencia';
@@ -7,6 +7,9 @@ import { ComentariosService } from '../../services/comentarios';
 import { Comentario } from '../../models/comentario';
 import { ActividadesService } from '../../services/actividades';
 import { Actividad } from '../../models/actividad';
+import { AgentesService } from '../../services/agentes';
+import { Agente } from '../../models/agente';
+
 
 @Component({
   imports: [FormsModule],
@@ -14,10 +17,19 @@ import { Actividad } from '../../models/actividad';
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
 })
-export class Dashboard {
+export class Dashboard implements OnInit {
+  
+agentes: Agente[] = [];
   actividades: Actividad[] = [];
   comentarios: Comentario[] = [];
   nuevoComentario = '';
+  // Se ejecuta automáticamente al inicializar el componente.
+ngOnInit(): void {
+
+  // Cargamos los agentes activos disponibles.
+  this.agentes = this.agentesService.obtenerActivos();
+
+}
   incidencias: Incidencia[] = [];
     incidenciaSeleccionada: Incidencia | null = null;
 
@@ -35,7 +47,8 @@ export class Dashboard {
   constructor(
     private incidenciasService: IncidenciasService, 
     private comentariosService: ComentariosService,
-    private actividadesService: ActividadesService
+    private actividadesService: ActividadesService,
+    private agentesService: AgentesService
   ) {
     this.incidencias = this.incidenciasService.obtenerTodas();
   }
@@ -83,6 +96,57 @@ incidenciasFiltradas() {
         prioridades[a.prioridad] - prioridades[b.prioridad]
     );
 }
+// Asigna un agente a una incidencia y registra el cambio en el historial.
+asignarAgente(incidenciaId: number, agenteId: number | null): void {
+
+  // Buscamos la incidencia para conocer su asignación anterior.
+  const incidencia = this.incidencias.find(
+    incidencia => incidencia.id === incidenciaId
+  );
+
+  // Comprobamos que la incidencia existe y que la asignación ha cambiado.
+  if (!incidencia || incidencia.agenteId === agenteId) {
+    return;
+  }
+
+  // Obtenemos el nombre del agente anterior.
+  const agenteAnterior = this.agentes.find(
+    agente => agente.id === incidencia.agenteId
+  );
+
+  // Obtenemos el nombre del nuevo agente.
+  const nuevoAgente = this.agentes.find(
+    agente => agente.id === agenteId
+  );
+
+  // Actualizamos la asignación en el servicio de incidencias.
+  this.incidenciasService.asignarAgente(incidenciaId, agenteId);
+
+  // Registramos el cambio en el historial de actividad.
+  this.actividadesService.registrar({
+    id: Date.now(),
+    incidenciaId: incidenciaId,
+    tipo: 'Asignacion',
+    descripcion: agenteId === null
+      ? `Se ha retirado la asignación de ${agenteAnterior?.nombre ?? 'el agente anterior'}.`
+      : agenteAnterior
+        ? `La asignación ha cambiado de ${agenteAnterior.nombre} a ${nuevoAgente?.nombre ?? 'un agente'}.`
+        : `Se ha asignado la incidencia a ${nuevoAgente?.nombre ?? 'un agente'}.`,
+    autor: 'Administrador',
+    rol: 'Administrador',
+    fecha: new Date().toLocaleDateString('es-ES')
+  });
+
+  // Actualizamos el historial si estamos viendo esta incidencia.
+  if (this.incidenciaSeleccionada?.id === incidenciaId) {
+    this.cargarActividades(incidenciaId);
+  }
+  }
+  
+  convertirAgenteId(valor: string): number | null {
+    return valor === '' ? null : Number(valor);
+  }
+
 
 
 

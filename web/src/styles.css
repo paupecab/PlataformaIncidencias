@@ -1,1 +1,47 @@
+
+/* =========================================
+   PALETA CORPORATIVA
+   ========================================= */
+
+:root {
+  --color-verde-claro: #A8D18D;
+  --color-verde-medio: #78B85A;
+  --color-verde-principal: #27865C;
+  --color-verde-oscuro: #07583F;
+
+  --color-advertencia: #F5A623;
+  --color-error: #F04438;
+
+  --color-blanco: #FFFFFF;
+
+  /* Colores de uso general */
+  --color-fondo: #F5F8F3;
+  --color-superficie: #FFFFFF;
+  --color-texto: #07583F;
+  --color-texto-secundario: #527064;
+  --color-borde: #DCE8D5;
+
+  /* Estados */
+  --color-exito: #27865C;
+}
+
+/* =========================================
+   ESTILOS GENERALES
+   ========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+}
 /* You can add global styles to this file, and also import other style files */

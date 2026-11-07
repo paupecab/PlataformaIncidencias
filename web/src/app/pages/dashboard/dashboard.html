@@ -108,6 +108,25 @@
             <span>Estado actual</span>
             <strong>{{ incidencia.estado }}</strong>
           </article>
+          
+          <article class="detail-card">
+            <span>Agente asignado</span>
+
+            <select
+              [value]="incidencia.agenteId ?? ''"
+              (change)="asignarAgente(incidencia.id, convertirAgenteId($any($event.target).value))"
+              class="agent-select"
+            >
+              <option value="">Sin asignar</option>
+
+              @for (agente of agentes; track agente.id) {
+                <option [value]="agente.id">
+                  {{ agente.nombre }} - {{ agente.especialidad }}
+                </option>
+              }
+            </select>
+          </article>
+
         </div>
         <div class="detail-description">
           <h3>Descripción de la incidencia</h3>

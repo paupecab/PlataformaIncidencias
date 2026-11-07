@@ -16,6 +16,7 @@ export class IncidenciasService {
       prioridad: 'Media',
       estado: 'Pendiente',
       descripcion: 'La farola de la calle Mayor, número 12, está fundida y no ilumina la zona. Se requiere reemplazo de la bombilla o reparación del sistema eléctrico.',
+      agenteId: null
     },
     {
       id: 2,
@@ -26,6 +27,7 @@ export class IncidenciasService {
       prioridad: 'Alta',
       estado: 'En revisión',
       descripcion: 'Hay un bache significativo en la avenida del Parque, número 8, que representa un riesgo para los peatones y ciclistas.',
+      agenteId: null
     },
     {
       id: 3,
@@ -36,6 +38,7 @@ export class IncidenciasService {
       prioridad: 'Baja',
       estado: 'Resuelta',
       descripcion: 'El contenedor de basura en la plaza central está desbordado y necesita ser vaciado urgentemente.',
+      agenteId: null
     },
   ];
 
@@ -65,6 +68,15 @@ export class IncidenciasService {
 
     if (incidencia) {
       incidencia.prioridad = nuevaPrioridad;
+    }
+  }
+  asignarAgente(incidenciaID: number, agenteId: number | null): void {
+    const incidencia = this.incidencias.find(
+      incidencia => incidencia.id === incidenciaID
+    );
+
+    if (incidencia) {
+      incidencia.agenteId = agenteId;
     }
   }
 }
