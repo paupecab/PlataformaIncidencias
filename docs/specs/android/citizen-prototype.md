@@ -100,7 +100,7 @@ La identidad y el estilo visual de P05 son propuestas para revisión. El nombre 
 
 ## Evidencias de validación
 
-[Prototipo navegable en Figma](https://www.figma.com/design/7xQDhQg9Lx10FdbWCctjaS), página «Flujos».
+[Prototipo navegable en Figma](https://www.figma.com/proto/7xQDhQg9Lx10FdbWCctjaS/PlataformaIncidencias-%C2%B7-Prototipo-ciudadano?node-id=13-30&starting-point-node-id=13%3A30&page-id=0%3A1&scaling=scale-down), página «Flujos».
 
 Recorridos comprobados en el reproductor el 27 de octubre de 2026, con datos simulados.
 
