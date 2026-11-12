@@ -15,15 +15,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.plataforma.incidencias.R
 import com.plataforma.incidencias.ui.components.AppTopBar
 import com.plataforma.incidencias.ui.components.DemoDataNotice
+import com.plataforma.incidencias.ui.theme.PlataformaIncidenciasTheme
+import com.plataforma.incidencias.ui.components.AppTopBarStyle
 
 /** Root screen after entering the demo. No back arrow and no controls without a function (FR-006). */
 @Composable
 fun HomeScreen(onOpenMyIncidents: () -> Unit) {
-    Scaffold(topBar = { AppTopBar(title = stringResource(R.string.home_title)) }) { innerPadding ->
+    Scaffold(topBar = { AppTopBar(title = stringResource(R.string.home_title), style = AppTopBarStyle.Branded) }) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -46,5 +49,13 @@ fun HomeScreen(onOpenMyIncidents: () -> Unit) {
                 Text(text = stringResource(R.string.home_open_my_incidents))
             }
         }
+    }
+}
+
+@Preview(name = "Inicio", widthDp = 360, heightDp = 800)
+@Composable
+private fun HomeScreenPreview() {
+    PlataformaIncidenciasTheme {
+        HomeScreen(onOpenMyIncidents = {})
     }
 }

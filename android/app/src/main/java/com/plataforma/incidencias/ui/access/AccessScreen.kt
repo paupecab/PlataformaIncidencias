@@ -1,5 +1,6 @@
 package com.plataforma.incidencias.ui.access
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,19 +15,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.plataforma.incidencias.R
+import com.plataforma.incidencias.ui.theme.PlataformaIncidenciasTheme
 
 /**
  * Demo access (D05): no credential fields, a single action that enters the demo.
@@ -49,23 +51,15 @@ fun AccessScreen(onEnterDemo: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
+                Image(
+                    painter = painterResource(R.drawable.incidencias_ciudadanas_logo),
+                    contentDescription = null,
                     modifier = Modifier
                         .size(96.dp)
-                        .clearAndSetSemantics {},
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(R.string.app_symbol),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
+                        .clip(CircleShape),
+                )
                 Text(
-                    text = stringResource(R.string.access_app_name),
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineSmall,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
@@ -87,5 +81,13 @@ fun AccessScreen(onEnterDemo: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Preview(name = "Acceso", widthDp = 360, heightDp = 800)
+@Composable
+private fun AccessScreenPreview() {
+    PlataformaIncidenciasTheme {
+        AccessScreen(onEnterDemo = {})
     }
 }

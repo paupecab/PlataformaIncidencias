@@ -2,6 +2,6 @@
 <resources>
 
     <style name="Theme.PlataformaIncidencias" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/ivory</item>
+        <item name="android:windowBackground">@color/screen_background</item>
     </style>
 </resources>

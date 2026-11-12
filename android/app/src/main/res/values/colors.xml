@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ivory from the provisional identity (D04), used as the window background. -->
-    <color name="ivory">#FFFAF6EF</color>
+    <color name="screen_background">#FFE6F4E4</color>
 </resources>

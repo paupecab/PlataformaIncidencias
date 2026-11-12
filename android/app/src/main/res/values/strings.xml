@@ -1,8 +1,6 @@
 <resources>
-    <string name="app_name">PlataformaIncidencias</string>
+    <string name="app_name">Incidencias Ciudadanas</string>
     <string name="app_symbol" translatable="false">PI</string>
-    <!-- Same name with a zero-width space, so it can wrap between both words with large fonts. -->
-    <string name="access_app_name" translatable="false">Plataforma\u200BIncidencias</string>
 
     <!-- Access -->
     <string name="access_enter_demo">Entrar en modo demostración</string>

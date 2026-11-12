@@ -24,12 +24,16 @@ import java.text.DateFormat
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.ui.tooling.preview.Preview
+import com.plataforma.incidencias.data.SampleIncidents
+import com.plataforma.incidencias.ui.components.AppTopBarStyle
+import com.plataforma.incidencias.ui.theme.PlataformaIncidenciasTheme
 
 /** Shows the incident that was tapped, or a message if its id is not in the catalog. */
 @Composable
 fun IncidentDetailScreen(incident: Incident?, onBack: () -> Unit) {
     Scaffold(
-        topBar = { AppTopBar(title = stringResource(R.string.incident_detail_title), onBack = onBack) },
+        topBar = { AppTopBar(title = stringResource(R.string.incident_detail_title), onBack = onBack, style = AppTopBarStyle.Branded) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -91,4 +95,15 @@ internal fun formatReportedOn(isoDate: String, locale: Locale = Spanish): String
         null
     } ?: return isoDate
     return DateFormat.getDateInstance(DateFormat.LONG, locale).format(date)
+}
+
+@Preview(name = "Detalle de incidencia", widthDp = 360, heightDp = 800)
+@Composable
+private fun IncidentDetailScreenPreview() {
+    PlataformaIncidenciasTheme {
+        IncidentDetailScreen(
+            incident = SampleIncidents.all.first(),
+            onBack = {},
+        )
+    }
 }

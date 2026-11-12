@@ -1,5 +1,6 @@
 package com.plataforma.incidencias.ui.incidents
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +23,10 @@ import com.plataforma.incidencias.R
 import com.plataforma.incidencias.data.Incident
 import com.plataforma.incidencias.ui.components.AppTopBar
 import com.plataforma.incidencias.ui.components.DemoDataNotice
+import androidx.compose.ui.tooling.preview.Preview
+import com.plataforma.incidencias.data.SampleIncidents
+import com.plataforma.incidencias.ui.theme.PlataformaIncidenciasTheme
+import com.plataforma.incidencias.ui.components.AppTopBarStyle
 
 @Composable
 fun MyIncidentsScreen(
@@ -30,7 +35,7 @@ fun MyIncidentsScreen(
     onBack: () -> Unit,
 ) {
     Scaffold(
-        topBar = { AppTopBar(title = stringResource(R.string.my_incidents_title), onBack = onBack) },
+        topBar = { AppTopBar(title = stringResource(R.string.my_incidents_title), onBack = onBack, style = AppTopBarStyle.Branded) },
     ) { innerPadding ->
         // rememberLazyListState is saveable: the entry decorator keeps the scroll position while the
         // detail is open, on rotation and after process death (FR-016).
@@ -57,7 +62,8 @@ private fun IncidentListItem(incident: Incident, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -76,5 +82,17 @@ private fun IncidentListItem(incident: Incident, onClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Preview(name = "Mis incidencias", widthDp = 360, heightDp = 800)
+@Composable
+private fun MyIncidentsScreenPreview() {
+    PlataformaIncidenciasTheme {
+        MyIncidentsScreen(
+            incidents = SampleIncidents.all,
+            onIncidentClick = {},
+            onBack = {},
+        )
     }
 }

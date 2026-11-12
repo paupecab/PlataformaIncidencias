@@ -10,7 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.plataforma.incidencias.R
 
-/** Visible reminder that the data shown is sample data (FR-010). Camel surface, ink text. */
+/** Indica que los datos que aparecen en la pantalla son de ejemplo. */
 @Composable
 fun DemoDataNotice(modifier: Modifier = Modifier) {
     Surface(

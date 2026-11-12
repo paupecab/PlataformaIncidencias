@@ -16,14 +16,24 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.plataforma.incidencias.R
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 
 /**
  * Common top bar. The back arrow is only shown when [onBack] is provided, with a 48 dp button
  * (FR-020; the Material 3 default is 40 dp visible).
  */
+enum class AppTopBarStyle {
+    Standard,
+    Branded,
+}
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppTopBar(title: String, onBack: (() -> Unit)? = null) {
+fun AppTopBar(title: String, onBack: (() -> Unit)? = null, style: AppTopBarStyle = AppTopBarStyle.Standard,) {
+    val scheme = MaterialTheme.colorScheme
+    val isBranded = style == AppTopBarStyle.Branded
     TopAppBar(
         title = { Text(text = title, modifier = Modifier.semantics { heading() }) },
         navigationIcon = {
@@ -34,12 +44,21 @@ fun AppTopBar(title: String, onBack: (() -> Unit)? = null) {
                         contentDescription = stringResource(R.string.navigate_back),
                     )
                 }
+            } else if (isBranded) {
+                Image(
+                    painter = painterResource(R.drawable.incidencias_ciudadanas_logo),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 12.dp, end = 4.dp)
+                        .size(28.dp)
+                        .clip(CircleShape),
+                )
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.primary,
+            containerColor = if (isBranded) scheme.primary else scheme.surface,
+            titleContentColor = if (isBranded) scheme.onPrimary else scheme.onSurface,
+            navigationIconContentColor = if (isBranded) scheme.onPrimary else scheme.primary,
         ),
     )
 }

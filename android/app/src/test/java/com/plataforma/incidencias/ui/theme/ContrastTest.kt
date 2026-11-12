@@ -34,12 +34,12 @@ class ContrastTest {
     }
 
     @Test
-    fun camelIsNeverUsedForTextOrOutlines() {
+    fun secondaryContainerIsNeverUsedForTextOrOutlines() {
         listOf(
             scheme.onPrimary, scheme.onBackground, scheme.onSurface, scheme.onSurfaceVariant,
             scheme.onPrimaryContainer, scheme.onSecondaryContainer, scheme.onTertiaryContainer,
             scheme.primary, scheme.inversePrimary, scheme.outline, scheme.outlineVariant,
-        ).forEach { assertNotEquals(Camel, it) }
+        ).forEach { assertNotEquals(scheme.secondaryContainer, it) }
     }
 
     private fun assertContrastAtLeast(name: String, foreground: Color, background: Color, minimum: Double) {
