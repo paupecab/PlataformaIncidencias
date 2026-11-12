@@ -1,57 +1,53 @@
 package com.plataforma.incidencias.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+// Every role is assigned so that no component falls back to the default Material palette.
+// Camel is only used for surfaces; text and outlines use Ink, Slate, Blue or White.
+internal val LightColorScheme = lightColorScheme(
+    primary = Blue,
+    onPrimary = White,
+    primaryContainer = Camel,
+    onPrimaryContainer = Ink,
+    inversePrimary = Ivory,
+    secondary = Blue,
+    onSecondary = White,
+    secondaryContainer = Camel,
+    onSecondaryContainer = Ink,
+    tertiary = Blue,
+    onTertiary = White,
+    tertiaryContainer = Camel,
+    onTertiaryContainer = Ink,
+    background = Ivory,
+    onBackground = Ink,
+    surface = Ivory,
+    onSurface = Ink,
+    surfaceVariant = Camel,
+    onSurfaceVariant = Slate,
+    surfaceTint = Ivory,
+    inverseSurface = Ink,
+    inverseOnSurface = Ivory,
+    outline = Slate,
+    outlineVariant = Slate,
+    surfaceBright = Ivory,
+    surfaceDim = Camel,
+    surfaceContainerLowest = Ivory,
+    surfaceContainerLow = Ivory,
+    surfaceContainer = Ivory,
+    surfaceContainerHigh = Camel,
+    surfaceContainerHighest = Camel,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
-
+/**
+ * App theme. Light only during this iteration (D03): it ignores the system dark mode and the
+ * dynamic colors derived from the wallpaper, so the identity colors are always used.
+ */
 @Composable
-fun PlataformaIncidenciasTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun PlataformaIncidenciasTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = LightColorScheme,
         typography = Typography,
         content = content
     )
