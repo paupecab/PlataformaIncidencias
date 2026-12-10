@@ -1,3 +1,37 @@
 <resources>
-    <string name="app_name">PlataformaIncidencias</string>
+    <string name="app_name">Incidencias Ciudadanas</string>
+    <string name="app_symbol" translatable="false">PI</string>
+
+    <!-- Access -->
+    <string name="access_enter_demo">Entrar en modo demostración</string>
+    <string name="access_demo_notice">Demostración con datos de ejemplo. No se comprueban credenciales.</string>
+
+    <!-- Home -->
+    <string name="home_title">Inicio</string>
+    <string name="home_intro">Consulta las incidencias que has comunicado y su estado.</string>
+    <string name="home_open_my_incidents">Mis incidencias</string>
+
+    <!-- My incidents and detail -->
+    <string name="my_incidents_title">Mis incidencias</string>
+    <string name="incident_detail_title">Detalle de la incidencia</string>
+    <string name="incident_not_found">Incidencia no disponible</string>
+    <string name="incident_category">Categoría</string>
+    <string name="incident_status">Estado</string>
+    <string name="incident_location">Ubicación</string>
+    <string name="incident_reported_on">Fecha</string>
+    <string name="incident_description">Descripción</string>
+    <string name="demo_data_notice">Datos de ejemplo</string>
+    <string name="navigate_back">Volver</string>
+
+    <!-- Categories -->
+    <string name="category_lighting">Alumbrado</string>
+    <string name="category_pavement">Acera y pavimento</string>
+    <string name="category_cleaning">Limpieza</string>
+    <string name="category_street_furniture">Mobiliario urbano</string>
+
+    <!-- Statuses -->
+    <string name="status_open">Abierta</string>
+    <string name="status_in_progress">En gestión</string>
+    <string name="status_pending_repair">Pendiente de arreglo</string>
+    <string name="status_resolved">Resuelta</string>
 </resources>

@@ -1,102 +1,48 @@
-# Android · PlataformaIncidencias
+# Android · Incidencias ciudadanas
 
-Aplicación Android del ciudadano, desarrollada con Kotlin y Jetpack Compose.
-La base inicial utiliza la plantilla Empty Activity y muestra «Hello Android!».
+Aplicación Android del proyecto PlataformaIncidencias, desarrollada con Kotlin
+y Jetpack Compose. La demo permite entrar, abrir Mis incidencias y consultar
+el detalle de una incidencia de ejemplo.
 
-## Configuración
+## Puesta en marcha
 
-| Elemento | Valor |
-| --- | --- |
-| Nombre | PlataformaIncidencias |
-| Namespace | `com.plataforma.incidencias` |
-| Application ID | `com.plataforma.incidencias` |
-| SDK mínimo | API 24 · Android 7.0 |
-| SDK de compilación | API 37 |
-| SDK objetivo | API 37 |
-| Versión de la app | `1.0` · código `1` |
-| Gradle Wrapper | `9.6.0` |
-| Android Gradle Plugin (AGP) | `9.4.1` |
-| Plugin del compilador de Compose | `2.2.10` |
-| Compose BOM | `2026.02.01` |
-| Compatibilidad del código Java | Java 11 |
+1. Abre `android/` en Android Studio y sincroniza Gradle.
+2. Instala Android SDK Platform 37 si el IDE lo solicita.
+3. Selecciona `app` y pulsa **Run** con un dispositivo o emulador con Android
+   7.0 (API 24) o posterior.
+4. En Acceso, pulsa **Entrar en modo demostración**.
 
-Las versiones de plugins y bibliotecas se declaran en
-`gradle/libs.versions.toml`. El valor `kotlin = "2.2.10"` de ese catálogo
-se utiliza para el plugin `org.jetbrains.kotlin.plugin.compose`.
+El proyecto fija Java 25 como criterio del daemon de Gradle. Las versiones
+de las dependencias están en [`libs.versions.toml`](gradle/libs.versions.toml)
+y la configuración del módulo en [`app/build.gradle.kts`](app/build.gradle.kts).
 
-## Requisitos y apertura
+## Comprobaciones
 
-- Android Studio con soporte para las versiones de construcción del proyecto.
-- Android SDK Platform 37 instalado.
-- Un JDK compatible con la configuración de Gradle. El criterio del daemon
-  registrado en `gradle/gradle-daemon-jvm.properties` solicita Java 25.
-- Un emulador o dispositivo con Android API 24 o superior para ejecutar la app.
-
-En Android Studio, abrir la carpeta `android/` del repositorio y dejar que
-termine la sincronización de Gradle. La ruta local del SDK puede configurarse
-mediante Android Studio; `local.properties` pertenece al entorno de cada persona.
-
-En la primera compilación reportada, Warp inició Gradle con Oracle JDK
-`26.0.1`. La salida indicaba el criterio Java 25 para el daemon; su versión
-exacta en ejecución no se ha registrado. Estos valores son distintos de la
-compatibilidad Java 11 del código de la app.
-
-## Compilar una versión debug
-
-Desde la raíz del repositorio, en macOS o Linux:
+Desde `android/`:
 
 ```bash
-cd android
-./gradlew :app:assembleDebug
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --console=plain
 ```
 
-El resultado esperado es `BUILD SUCCESSFUL`. El APK debug se genera en
-`app/build/outputs/apk/debug/`, dentro de esta carpeta Android.
-En Windows, utilizar `gradlew.bat :app:assembleDebug` desde `android/`.
+El APK debug queda en `app/build/outputs/apk/debug/` y el informe de Lint en
+`app/build/reports/lint-results-debug.html`. En Windows se usa `gradlew.bat`.
 
-## Ejecutar desde Android Studio
+Las cuatro pantallas tienen un preview de Compose. Para comprobar el recorrido
+en un dispositivo o emulador, ejecuta `./gradlew :app:connectedDebugAndroidTest`.
+El informe queda en `app/build/reports/androidTests/connected/debug/`.
 
-1. Con la carpeta `android/` abierta y sincronizada, seleccionar la configuración `app`.
-2. Seleccionar un emulador o dispositivo compatible.
-3. Pulsar Run (▶) y esperar a que se instale y abra la aplicación.
-4. Comprobar que aparece «Hello Android!».
+## Documentación
 
-## Pruebas unitarias y análisis estático
+- [Preparación del módulo](../docs/specs/android/android-projecto-setup.md)
+- [Prototipo ciudadano en Figma](../docs/specs/android/citizen-prototype.md)
+- [Navegación y tema de la demo](../docs/specs/android/navigation-theme.md)
 
-Desde la carpeta `android/`, ejecutar:
+## Archivos locales y licencias
 
-```bash
-./gradlew :app:testDebugUnitTest :app:lintDebug --console=plain
-```
+`local.properties`, `.idea/`, `.gradle/` y las salidas `build/` son locales.
+El directorio `gradle/` y los scripts del Wrapper se comparten en Git.
+[`.gitattributes`](.gitattributes) fija los finales de línea de los scripts.
 
-Esto ejecuta las pruebas unitarias existentes del módulo y Android Lint.
-El informe de Lint se genera en `app/build/reports/lint-results-debug.html`.
-
-## Comprobaciones realizadas
-
-- Compilación debug con el Wrapper: `BUILD SUCCESSFUL in 2m 11s`.
-- Instalación y arranque reportados por Álvaro en Medium Phone API 37.0:
-  aparece «Hello Android!».
-- Pruebas unitarias y Android Lint: el comando conjunto anterior terminó
-  con `BUILD SUCCESSFUL in 1m 30s` (33 tareas: 19 ejecutadas y 14 `UP-TO-DATE`).
-
-Estas comprobaciones corresponden al entorno local de Álvaro. Las pruebas
-instrumentadas de `androidTest` no se han ejecutado. El resultado de Lint
-confirma que la tarea terminó correctamente; no implica que el informe
-carezca de advertencias.
-
-## Alcance de esta base
-
-Esta tarea prepara el proyecto y su puesta en marcha. El login y la conexión
-con el backend se abordarán en tareas posteriores.
-
-## Archivos locales
-
-Las carpetas `.idea/`, `.gradle/`, las salidas `build/` y el archivo
-`local.properties` deben quedar fuera de Git. Las reglas se revisan antes
-del commit. La carpeta `gradle/`, sin punto, y los scripts del Wrapper
-forman parte del proyecto y se comparten.
-
-El archivo `.gitattributes` de esta carpeta fija LF para `gradlew` y CRLF
-para `gradlew.bat` al extraerlos de Git. Ambos se almacenan normalizados
-internamente en Git.
+La tipografía Inter se distribuye bajo la
+[SIL Open Font License 1.1](app/src/main/assets/licenses/inter-OFL.txt).
+La flecha de navegación procede de Material Icons (Apache License 2.0).
