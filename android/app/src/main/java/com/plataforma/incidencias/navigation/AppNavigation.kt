@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.plataforma.incidencias.data.Incident
 import com.plataforma.incidencias.data.SampleIncidents
+import com.plataforma.incidencias.data.auth.FakeAuthRepository
 import com.plataforma.incidencias.data.findById
 import com.plataforma.incidencias.ui.access.AccessScreen
 import com.plataforma.incidencias.ui.access.CreateAccountScreen
@@ -44,7 +45,7 @@ fun AppNavigation(
                 )
             }
             entry<CreateAccount> {
-                CreateAccountScreen()
+                CreateAccountScreen(authRepository = FakeAuthRepository)
             }
             entry<Home> {
                 HomeScreen(onOpenMyIncidents = { backStack.openMyIncidents() })

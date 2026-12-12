@@ -29,29 +29,38 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import android.util.Patterns
 import androidx.compose.material3.Button
+import androidx.compose.runtime.rememberCoroutineScope
+import com.plataforma.incidencias.data.auth.AuthRepository
+import com.plataforma.incidencias.data.auth.FakeAuthRepository
+import com.plataforma.incidencias.data.auth.RegistrationResult
+import kotlinx.coroutines.launch
 
 @Composable
-fun CreateAccountScreen() {
+fun CreateAccountScreen(authRepository: AuthRepository) {
     var username by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var alias by rememberSaveable { mutableStateOf("") }
+    var duplicateUsername by rememberSaveable { mutableStateOf<String?>(null) }
+    val usernameTaken = duplicateUsername == username.trim()
 
     var submitted by rememberSaveable { mutableStateOf(false) }
+    var isSubmitting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
-    val usernameMissing = submitted && username.isBlank()
-    val passwordError = when {
-        !submitted -> null
-        password.isEmpty() -> R.string.create_account_required_error
-        password.codePointCount(0, password.length) < 8 ->
-            R.string.create_account_password_too_short_error
-        else -> null
-    }
+    val usernameMissing = username.isBlank()
+
     val emailError = when {
-        !submitted -> null
         email.isBlank() -> R.string.create_account_required_error
         !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() ->
             R.string.create_account_email_format_error
+        else -> null
+    }
+
+    val passwordError = when {
+        password.isEmpty() -> R.string.create_account_required_error
+        password.codePointCount(0, password.length) < 8 ->
+            R.string.create_account_password_too_short_error
         else -> null
     }
 
@@ -71,14 +80,19 @@ fun CreateAccountScreen() {
 
         OutlinedTextField(
             value = username,
-            onValueChange = { username = it },
+            onValueChange = {
+                username = it
+                duplicateUsername = null
+            },
             label = { Text(stringResource(R.string.create_account_username_label)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            isError = usernameMissing,
+            isError = submitted && (usernameMissing || usernameTaken),
             supportingText = {
-                if (usernameMissing) {
+                if (submitted && usernameMissing) {
                     Text(stringResource(R.string.create_account_required_error))
+                } else if (usernameTaken) {
+                    Text(stringResource(R.string.create_account_username_taken_error))
                 }
             },
         )
@@ -89,9 +103,9 @@ fun CreateAccountScreen() {
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             singleLine = true,
-            isError = emailError != null,
+            isError = submitted && emailError != null,
             supportingText = {
-                if (emailError != null) {
+                if (submitted && emailError != null) {
                     Text(stringResource(emailError))
                 }
             },
@@ -105,9 +119,9 @@ fun CreateAccountScreen() {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
-            isError = passwordError != null,
+            isError = submitted && passwordError != null,
             supportingText = {
-                if (passwordError != null) {
+                if (submitted && passwordError != null) {
                     Text(stringResource(passwordError))
                 }
             },
@@ -121,10 +135,34 @@ fun CreateAccountScreen() {
             singleLine = true,
         )
         Button(
-            onClick = { submitted = true },
+            onClick = {
+                submitted = true
+                val formIsValid = !usernameMissing && emailError == null && passwordError == null
+
+                if (formIsValid && !isSubmitting) {
+                    isSubmitting = true
+                    val requestedUsername = username.trim()
+                    scope.launch {
+                        try {
+                            duplicateUsername = when (authRepository.register(requestedUsername)) {
+                                RegistrationResult.DUPLICATE_USERNAME -> requestedUsername
+                                RegistrationResult.CREATED -> null
+                            }
+                        } finally {
+                            isSubmitting = false
+                        }
+                    }
+                }
+            },
+            enabled = !isSubmitting,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(stringResource(R.string.create_account_title))
+            val label = if (isSubmitting) {
+                R.string.create_account_submitting
+            } else {
+                R.string.create_account_title
+            }
+            Text(stringResource(label))
         }
     }
 }
@@ -133,6 +171,6 @@ fun CreateAccountScreen() {
 @Composable
 private fun CreateAccountScreenPreview() {
     PlataformaIncidenciasTheme {
-        CreateAccountScreen()
+        CreateAccountScreen(authRepository = FakeAuthRepository)
     }
 }
