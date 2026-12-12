@@ -6,6 +6,10 @@
     <string name="access_enter_demo">Entrar en modo demostración</string>
     <string name="access_demo_notice">Demostración con datos de ejemplo. No se comprueban credenciales.</string>
     <string name="create_account_title">Crear cuenta</string>
+    <string name="create_account_username_label">Nombre de usuario</string>
+    <string name="create_account_email_label">Correo electrónico</string>
+    <string name="create_account_password_label">Contraseña</string>
+    <string name="create_account_alias_label">Alias (opcional)</string>
 
     <!-- Home -->
     <string name="home_title">Inicio</string>
