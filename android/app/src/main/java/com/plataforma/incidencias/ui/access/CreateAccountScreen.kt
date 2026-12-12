@@ -27,6 +27,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import android.util.Patterns
+import androidx.compose.material3.Button
 
 @Composable
 fun CreateAccountScreen() {
@@ -34,6 +36,24 @@ fun CreateAccountScreen() {
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var alias by rememberSaveable { mutableStateOf("") }
+
+    var submitted by rememberSaveable { mutableStateOf(false) }
+
+    val usernameMissing = submitted && username.isBlank()
+    val passwordError = when {
+        !submitted -> null
+        password.isEmpty() -> R.string.create_account_required_error
+        password.codePointCount(0, password.length) < 8 ->
+            R.string.create_account_password_too_short_error
+        else -> null
+    }
+    val emailError = when {
+        !submitted -> null
+        email.isBlank() -> R.string.create_account_required_error
+        !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() ->
+            R.string.create_account_email_format_error
+        else -> null
+    }
 
     Column(
         modifier = Modifier
@@ -55,6 +75,12 @@ fun CreateAccountScreen() {
             label = { Text(stringResource(R.string.create_account_username_label)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
+            isError = usernameMissing,
+            supportingText = {
+                if (usernameMissing) {
+                    Text(stringResource(R.string.create_account_required_error))
+                }
+            },
         )
         OutlinedTextField(
             value = email,
@@ -63,6 +89,12 @@ fun CreateAccountScreen() {
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             singleLine = true,
+            isError = emailError != null,
+            supportingText = {
+                if (emailError != null) {
+                    Text(stringResource(emailError))
+                }
+            },
         )
 
         OutlinedTextField(
@@ -73,6 +105,12 @@ fun CreateAccountScreen() {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
+            isError = passwordError != null,
+            supportingText = {
+                if (passwordError != null) {
+                    Text(stringResource(passwordError))
+                }
+            },
         )
 
         OutlinedTextField(
@@ -82,6 +120,12 @@ fun CreateAccountScreen() {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
+        Button(
+            onClick = { submitted = true },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.create_account_title))
+        }
     }
 }
 

@@ -9,7 +9,10 @@
     <string name="create_account_username_label">Nombre de usuario</string>
     <string name="create_account_email_label">Correo electrónico</string>
     <string name="create_account_password_label">Contraseña</string>
+    <string name="create_account_password_too_short_error">La contraseña debe tener al menos 8 caracteres</string>
     <string name="create_account_alias_label">Alias (opcional)</string>
+    <string name="create_account_required_error">Este campo es obligatorio</string>
+    <string name="create_account_email_format_error">Introduce un correo electrónico válido</string>
 
     <!-- Home -->
     <string name="home_title">Inicio</string>
