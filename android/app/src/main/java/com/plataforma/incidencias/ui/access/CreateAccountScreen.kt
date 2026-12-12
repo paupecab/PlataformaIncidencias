@@ -32,6 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.runtime.rememberCoroutineScope
 import com.plataforma.incidencias.data.auth.AuthRepository
 import com.plataforma.incidencias.data.auth.FakeAuthRepository
+import com.plataforma.incidencias.data.auth.RegistrationRequest
 import com.plataforma.incidencias.data.auth.RegistrationResult
 import kotlinx.coroutines.launch
 
@@ -41,8 +42,12 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var alias by rememberSaveable { mutableStateOf("") }
+
     var duplicateUsername by rememberSaveable { mutableStateOf<String?>(null) }
     val usernameTaken = duplicateUsername == username.trim()
+    var duplicateEmail by rememberSaveable { mutableStateOf<String?>(null) }
+    val emailTaken = duplicateEmail == email.trim()
+    var registrationConflict by rememberSaveable { mutableStateOf(false) }
 
     var submitted by rememberSaveable { mutableStateOf(false) }
     var isSubmitting by remember { mutableStateOf(false) }
@@ -113,16 +118,21 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
 
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = {
+                email = it
+                duplicateEmail = null
+            },
             label = { Text(stringResource(R.string.create_account_password_label)) },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
-            isError = submitted && passwordError != null,
+            isError = submitted && (emailError != null || emailTaken),
             supportingText = {
-                if (submitted && passwordError != null) {
-                    Text(stringResource(passwordError))
+                if (submitted && emailError != null) {
+                    Text(stringResource(emailError))
+                } else if (emailTaken) {
+                    Text(stringResource(R.string.create_account_email_taken_error))
                 }
             },
         )
@@ -134,6 +144,16 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
+
+        if (registrationConflict) {
+            Text(
+                text = stringResource(R.string.create_account_conflict_error),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
         Button(
             onClick = {
                 submitted = true
@@ -141,12 +161,23 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
 
                 if (formIsValid && !isSubmitting) {
                     isSubmitting = true
-                    val requestedUsername = username.trim()
+                    registrationConflict = false
+                    val request = RegistrationRequest(
+                        username = username.trim(),
+                        email = email.trim(),
+                        password = password,
+                        alias = alias.takeIf { it.isNotBlank() },
+                    )
                     scope.launch {
                         try {
-                            duplicateUsername = when (authRepository.register(requestedUsername)) {
-                                RegistrationResult.DUPLICATE_USERNAME -> requestedUsername
-                                RegistrationResult.CREATED -> null
+                            val result = authRepository.register(request)
+                            registrationConflict = result == RegistrationResult.CONFLICT_WITHOUT_FIELD
+
+                            duplicateUsername = request.username.takeIf {
+                                result == RegistrationResult.DUPLICATE_USERNAME
+                            }
+                            duplicateEmail = request.email.takeIf {
+                                result == RegistrationResult.DUPLICATE_EMAIL
                             }
                         } finally {
                             isSubmitting = false

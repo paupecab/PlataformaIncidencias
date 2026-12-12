@@ -9,12 +9,14 @@
     <string name="create_account_username_label">Nombre de usuario</string>
     <string name="create_account_username_taken_error">Este nombre de usuario ya está en uso</string>
     <string name="create_account_email_label">Correo electrónico</string>
+    <string name="create_account_email_taken_error">Este correo electrónico ya está en uso</string>
     <string name="create_account_password_label">Contraseña</string>
     <string name="create_account_password_too_short_error">La contraseña debe tener al menos 8 caracteres</string>
     <string name="create_account_alias_label">Alias (opcional)</string>
     <string name="create_account_required_error">Este campo es obligatorio</string>
     <string name="create_account_email_format_error">Introduce un correo electrónico válido</string>
     <string name="create_account_submitting">Creando cuenta…</string>
+    <string name="create_account_conflict_error">Ya existe una cuenta con alguno de estos datos. Revisa el nombre de usuario y el correo electrónico.</string>
 
     <!-- Home -->
     <string name="home_title">Inicio</string>
