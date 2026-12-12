@@ -10,6 +10,7 @@ import com.plataforma.incidencias.data.Incident
 import com.plataforma.incidencias.data.SampleIncidents
 import com.plataforma.incidencias.data.findById
 import com.plataforma.incidencias.ui.access.AccessScreen
+import com.plataforma.incidencias.ui.access.CreateAccountScreen
 import com.plataforma.incidencias.ui.home.HomeScreen
 import com.plataforma.incidencias.ui.incidents.IncidentDetailScreen
 import com.plataforma.incidencias.ui.incidents.MyIncidentsScreen
@@ -37,7 +38,13 @@ fun AppNavigation(
         entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
         entryProvider = entryProvider {
             entry<Access> {
-                AccessScreen(onEnterDemo = { backStack.enterDemo() })
+                AccessScreen(
+                    onEnterDemo = { backStack.enterDemo() },
+                    onCreateAccount = { backStack.openCreateAccount() },
+                )
+            }
+            entry<CreateAccount> {
+                CreateAccountScreen()
             }
             entry<Home> {
                 HomeScreen(onOpenMyIncidents = { backStack.openMyIncidents() })

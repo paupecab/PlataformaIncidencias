@@ -5,6 +5,7 @@
     <!-- Access -->
     <string name="access_enter_demo">Entrar en modo demostración</string>
     <string name="access_demo_notice">Demostración con datos de ejemplo. No se comprueban credenciales.</string>
+    <string name="create_account_title">Crear cuenta</string>
 
     <!-- Home -->
     <string name="home_title">Inicio</string>

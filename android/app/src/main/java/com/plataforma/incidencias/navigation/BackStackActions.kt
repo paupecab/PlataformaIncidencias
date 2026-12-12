@@ -12,6 +12,8 @@ fun MutableList<NavKey>.enterDemo(): Boolean {
     this[lastIndex] = Home
     return true
 }
+fun MutableList<NavKey>.openCreateAccount(): Boolean =
+    pushFrom(Access, CreateAccount)
 
 fun MutableList<NavKey>.openMyIncidents(): Boolean = pushFrom(Home, MyIncidents)
 

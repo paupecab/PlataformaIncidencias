@@ -29,13 +29,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.plataforma.incidencias.R
 import com.plataforma.incidencias.ui.theme.PlataformaIncidenciasTheme
+import androidx.compose.material3.TextButton
 
 /**
  * Demo access (D05): no credential fields, a single action that enters the demo.
  * Buttons are at least 48 dp high, not only their touch area (FR-020).
  */
 @Composable
-fun AccessScreen(onEnterDemo: () -> Unit) {
+fun AccessScreen(
+    onEnterDemo: () -> Unit,
+    onCreateAccount: () -> Unit,
+    ) {
     Scaffold { innerPadding ->
         // The Box centers the content; the scroll keeps it reachable with large font sizes (FR-021).
         Box(
@@ -79,6 +83,9 @@ fun AccessScreen(onEnterDemo: () -> Unit) {
                 ) {
                     Text(text = stringResource(R.string.access_enter_demo))
                 }
+                TextButton(onClick = onCreateAccount) {
+                    Text(text = stringResource(R.string.create_account_title))
+                }
             }
         }
     }
@@ -88,6 +95,6 @@ fun AccessScreen(onEnterDemo: () -> Unit) {
 @Composable
 private fun AccessScreenPreview() {
     PlataformaIncidenciasTheme {
-        AccessScreen(onEnterDemo = {})
+        AccessScreen(onEnterDemo = {}, onCreateAccount = {})
     }
 }
