@@ -30,6 +30,10 @@ import androidx.compose.ui.unit.dp
 import com.plataforma.incidencias.R
 import com.plataforma.incidencias.ui.theme.PlataformaIncidenciasTheme
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 
 /**
  * Demo access (D05): no credential fields, a single action that enters the demo.
@@ -39,6 +43,12 @@ import androidx.compose.material3.TextButton
 fun AccessScreen(
     onEnterDemo: () -> Unit,
     onCreateAccount: () -> Unit,
+    identifier: String,
+    onIdentifierChange: (String) -> Unit,
+    password: String,
+    onPasswordChange: (String) -> Unit,
+    showAccountCreated: Boolean = false,
+
     ) {
     Scaffold { innerPadding ->
         // The Box centers the content; the scroll keeps it reachable with large font sizes (FR-021).
@@ -68,6 +78,28 @@ fun AccessScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
+                if (showAccountCreated) {
+                    Text(
+                        text = stringResource(R.string.access_account_created),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                OutlinedTextField(
+                    value = identifier,
+                    onValueChange = onIdentifierChange,
+                    label = { Text(stringResource(R.string.access_identifier_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = onPasswordChange,
+                    label = { Text(stringResource(R.string.access_password_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                )
                 Text(
                     text = stringResource(R.string.access_demo_notice),
                     style = MaterialTheme.typography.bodyMedium,
@@ -95,6 +127,13 @@ fun AccessScreen(
 @Composable
 private fun AccessScreenPreview() {
     PlataformaIncidenciasTheme {
-        AccessScreen(onEnterDemo = {}, onCreateAccount = {})
+        AccessScreen(
+            onEnterDemo = {},
+            onCreateAccount = {},
+            identifier = "",
+            onIdentifierChange = {},
+            password = "",
+            onPasswordChange = {},
+        )
     }
 }

@@ -18,6 +18,9 @@
     <string name="create_account_submitting">Creando cuenta…</string>
     <string name="create_account_conflict_error">Ya existe una cuenta con alguno de estos datos. Revisa el nombre de usuario y el correo electrónico.</string>
     <string name="create_account_username_format_error">Usa solo letras de la A a la Z, números, puntos, guiones o guiones bajos.</string>
+    <string name="access_account_created">Cuenta creada</string>
+    <string name="access_identifier_label">Usuario o correo electrónico</string>
+    <string name="access_password_label">Contraseña</string>
 
     <!-- Home -->
     <string name="home_title">Inicio</string>

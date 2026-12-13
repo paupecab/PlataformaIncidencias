@@ -15,6 +15,11 @@ import com.plataforma.incidencias.ui.access.CreateAccountScreen
 import com.plataforma.incidencias.ui.home.HomeScreen
 import com.plataforma.incidencias.ui.incidents.IncidentDetailScreen
 import com.plataforma.incidencias.ui.incidents.MyIncidentsScreen
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 
 /**
  * Navigation container: Access → Home → My incidents → Detail.
@@ -28,6 +33,9 @@ fun AppNavigation(
 ) {
     // Saved state: restored after rotation and after the system kills the process (FR-016).
     val backStack = rememberNavBackStack(Access)
+    var accessIdentifier by rememberSaveable { mutableStateOf("") }
+    var accessPassword by remember { mutableStateOf("") }
+    var showAccountCreated by rememberSaveable { mutableStateOf(false) }
 
     NavDisplay(
         backStack = backStack,
@@ -42,10 +50,24 @@ fun AppNavigation(
                 AccessScreen(
                     onEnterDemo = { backStack.enterDemo() },
                     onCreateAccount = { backStack.openCreateAccount() },
+                    identifier = accessIdentifier,
+                    onIdentifierChange = { accessIdentifier = it },
+                    showAccountCreated = showAccountCreated,
+                    password = accessPassword,
+                    onPasswordChange = { accessPassword = it },
                 )
             }
             entry<CreateAccount> {
-                CreateAccountScreen(authRepository = FakeAuthRepository)
+                CreateAccountScreen(
+                    authRepository = FakeAuthRepository,
+                    onAccountCreated = { username ->
+                        if (backStack.navigateUpFrom(CreateAccount)) {
+                            accessIdentifier = username
+                            accessPassword = ""
+                            showAccountCreated = true
+                        }
+                    },
+                )
             }
             entry<Home> {
                 HomeScreen(onOpenMyIncidents = { backStack.openMyIncidents() })

@@ -37,7 +37,10 @@ import com.plataforma.incidencias.data.auth.RegistrationResult
 import kotlinx.coroutines.launch
 
 @Composable
-fun CreateAccountScreen(authRepository: AuthRepository) {
+fun CreateAccountScreen(
+    authRepository: AuthRepository,
+    onAccountCreated: (String) -> Unit,
+) {
     var username by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -190,6 +193,9 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
                             duplicateEmail = request.email.takeIf {
                                 result == RegistrationResult.DUPLICATE_EMAIL
                             }
+                            if (result == RegistrationResult.CREATED) {
+                                onAccountCreated(request.username)
+                            }
                         } finally {
                             isSubmitting = false
                         }
@@ -213,6 +219,6 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
 @Composable
 private fun CreateAccountScreenPreview() {
     PlataformaIncidenciasTheme {
-        CreateAccountScreen(authRepository = FakeAuthRepository)
+        CreateAccountScreen(authRepository = FakeAuthRepository, onAccountCreated = {})
     }
 }
