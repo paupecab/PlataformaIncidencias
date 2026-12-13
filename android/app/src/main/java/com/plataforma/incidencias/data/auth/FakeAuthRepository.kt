@@ -16,9 +16,14 @@ enum class RegistrationResult {
     CONFLICT_WITHOUT_FIELD,
     INVALID_USERNAME_FORMAT,
 }
+enum class LoginResult {
+    CITIZEN_SIGNED_IN,
+    INVALID_CREDENTIALS,
+}
 
 interface AuthRepository {
     suspend fun register(request: RegistrationRequest): RegistrationResult
+    suspend fun login(identifier: String, password: String): LoginResult
 }
 
 object FakeAuthRepository : AuthRepository {
@@ -32,6 +37,18 @@ object FakeAuthRepository : AuthRepository {
             request.email == "correo.existente@example.com" -> RegistrationResult.DUPLICATE_EMAIL
             request.username == "conflicto.general" -> RegistrationResult.CONFLICT_WITHOUT_FIELD
             else -> RegistrationResult.CREATED
+        }
+    }
+    override suspend fun login(identifier: String, password: String): LoginResult {
+        delay(1_000)
+
+        val knownIdentifier =
+            identifier == "usuario.nuevo" || identifier == "nuevo@example.com"
+
+        return if (knownIdentifier && password == "Prueba123") {
+            LoginResult.CITIZEN_SIGNED_IN
+        } else {
+            LoginResult.INVALID_CREDENTIALS
         }
     }
 }

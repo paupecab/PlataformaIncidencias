@@ -55,6 +55,12 @@ fun AppNavigation(
                     showAccountCreated = showAccountCreated,
                     password = accessPassword,
                     onPasswordChange = { accessPassword = it },
+                    authRepository = FakeAuthRepository,
+                    onLoginSuccess = {
+                        if (backStack.enterDemo()) {
+                            accessPassword = ""
+                        }
+                    },
                 )
             }
             entry<CreateAccount> {

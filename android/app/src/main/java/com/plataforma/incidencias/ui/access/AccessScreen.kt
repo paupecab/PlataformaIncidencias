@@ -34,6 +34,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import com.plataforma.incidencias.data.auth.AuthRepository
+import com.plataforma.incidencias.data.auth.FakeAuthRepository
+import com.plataforma.incidencias.data.auth.LoginResult
+import kotlinx.coroutines.launch
 
 /**
  * Demo access (D05): no credential fields, a single action that enters the demo.
@@ -47,9 +57,17 @@ fun AccessScreen(
     onIdentifierChange: (String) -> Unit,
     password: String,
     onPasswordChange: (String) -> Unit,
+    authRepository: AuthRepository,
+    onLoginSuccess: () -> Unit,
     showAccountCreated: Boolean = false,
-
     ) {
+    var loginSubmitted by rememberSaveable { mutableStateOf(false) }
+    var isSigningIn by remember { mutableStateOf(false) }
+    var loginError by rememberSaveable { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
+
+    val identifierMissing = identifier.isBlank()
+    val passwordMissing = password.isEmpty()
     Scaffold { innerPadding ->
         // The Box centers the content; the scroll keeps it reachable with large font sizes (FR-021).
         Box(
@@ -90,6 +108,13 @@ fun AccessScreen(
                     label = { Text(stringResource(R.string.access_identifier_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    isError = loginSubmitted && identifierMissing,
+                    supportingText = {
+                        if (loginSubmitted && identifierMissing) {
+                            Text(stringResource(R.string.access_identifier_required_error))
+                        }
+                    },
+                    enabled = !isSigningIn
                 )
                 OutlinedTextField(
                     value = password,
@@ -99,7 +124,48 @@ fun AccessScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
+                    isError = loginSubmitted && passwordMissing,
+                    supportingText = {
+                        if (loginSubmitted && passwordMissing) {
+                            Text(stringResource(R.string.access_password_required_error))
+                        }
+                    },
+                    enabled = !isSigningIn
                 )
+                loginError?.let { messageId ->
+                    Text(
+                        text = stringResource(messageId),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+
+                Button(
+                    onClick = {
+                        loginSubmitted = true
+
+                        if (!identifierMissing && !passwordMissing && !isSigningIn) {
+                            isSigningIn = true
+                            loginError = null
+
+                            scope.launch {
+                                try {
+                                    when (authRepository.login(identifier.trim(), password)) {
+                                        LoginResult.CITIZEN_SIGNED_IN -> onLoginSuccess()
+                                        LoginResult.INVALID_CREDENTIALS ->
+                                            loginError = R.string.access_invalid_credentials_error
+                                    }
+                                } finally {
+                                    isSigningIn = false
+                                }
+                            }
+                        }
+                    },
+                    enabled = !isSigningIn,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    val label = if (isSigningIn) R.string.access_signing_in else R.string.access_sign_in
+                    Text(stringResource(label))
+                }
                 Text(
                     text = stringResource(R.string.access_demo_notice),
                     style = MaterialTheme.typography.bodyMedium,
@@ -134,6 +200,8 @@ private fun AccessScreenPreview() {
             onIdentifierChange = {},
             password = "",
             onPasswordChange = {},
+            authRepository = FakeAuthRepository,
+            onLoginSuccess = {}
         )
     }
 }
