@@ -43,8 +43,7 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
     var password by remember { mutableStateOf("") }
     var alias by rememberSaveable { mutableStateOf("") }
 
-    var duplicateUsername by rememberSaveable { mutableStateOf<String?>(null) }
-    val usernameTaken = duplicateUsername == username.trim()
+    var usernameServerError by rememberSaveable { mutableStateOf<Int?>(null) }
     var duplicateEmail by rememberSaveable { mutableStateOf<String?>(null) }
     val emailTaken = duplicateEmail == email.trim()
     var registrationConflict by rememberSaveable { mutableStateOf(false) }
@@ -54,6 +53,11 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
     val scope = rememberCoroutineScope()
 
     val usernameMissing = username.isBlank()
+    val usernameError = if (submitted && usernameMissing) {
+        R.string.create_account_required_error
+    } else {
+        usernameServerError
+    }
 
     val emailError = when {
         email.isBlank() -> R.string.create_account_required_error
@@ -87,23 +91,25 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
             value = username,
             onValueChange = {
                 username = it
-                duplicateUsername = null
+                usernameServerError = null
             },
+
             label = { Text(stringResource(R.string.create_account_username_label)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            isError = submitted && (usernameMissing || usernameTaken),
+            isError = usernameError != null,
             supportingText = {
-                if (submitted && usernameMissing) {
-                    Text(stringResource(R.string.create_account_required_error))
-                } else if (usernameTaken) {
-                    Text(stringResource(R.string.create_account_username_taken_error))
+                if (usernameError != null) {
+                    Text(stringResource(usernameError))
                 }
             },
         )
         OutlinedTextField(
             value = email,
-            onValueChange = { email = it },
+            onValueChange = {
+                email = it
+                duplicateEmail = null
+            },
             label = { Text(stringResource(R.string.create_account_email_label)) },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -118,10 +124,7 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
 
         OutlinedTextField(
             value = password,
-            onValueChange = {
-                email = it
-                duplicateEmail = null
-            },
+            onValueChange = { password = it },
             label = { Text(stringResource(R.string.create_account_password_label)) },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -173,8 +176,16 @@ fun CreateAccountScreen(authRepository: AuthRepository) {
                             val result = authRepository.register(request)
                             registrationConflict = result == RegistrationResult.CONFLICT_WITHOUT_FIELD
 
-                            duplicateUsername = request.username.takeIf {
-                                result == RegistrationResult.DUPLICATE_USERNAME
+                            usernameServerError = if (request.username == username.trim()) {
+                                when (result) {
+                                    RegistrationResult.DUPLICATE_USERNAME ->
+                                        R.string.create_account_username_taken_error
+                                    RegistrationResult.INVALID_USERNAME_FORMAT ->
+                                        R.string.create_account_username_format_error
+                                    else -> null
+                                }
+                            } else {
+                                null
                             }
                             duplicateEmail = request.email.takeIf {
                                 result == RegistrationResult.DUPLICATE_EMAIL

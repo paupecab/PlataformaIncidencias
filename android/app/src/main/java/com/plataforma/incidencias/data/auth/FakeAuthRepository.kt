@@ -14,6 +14,7 @@ enum class RegistrationResult {
     DUPLICATE_USERNAME,
     DUPLICATE_EMAIL,
     CONFLICT_WITHOUT_FIELD,
+    INVALID_USERNAME_FORMAT,
 }
 
 interface AuthRepository {
@@ -21,10 +22,12 @@ interface AuthRepository {
 }
 
 object FakeAuthRepository : AuthRepository {
+    private val usernamePattern = Regex("[A-Za-z0-9._-]+")
     override suspend fun register(request: RegistrationRequest): RegistrationResult {
         delay(1_000)
 
         return when {
+            !usernamePattern.matches(request.username) -> RegistrationResult.INVALID_USERNAME_FORMAT
             request.username == "usuario.existente" -> RegistrationResult.DUPLICATE_USERNAME
             request.email == "correo.existente@example.com" -> RegistrationResult.DUPLICATE_EMAIL
             request.username == "conflicto.general" -> RegistrationResult.CONFLICT_WITHOUT_FIELD

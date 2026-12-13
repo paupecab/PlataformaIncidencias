@@ -17,6 +17,7 @@
     <string name="create_account_email_format_error">Introduce un correo electrónico válido</string>
     <string name="create_account_submitting">Creando cuenta…</string>
     <string name="create_account_conflict_error">Ya existe una cuenta con alguno de estos datos. Revisa el nombre de usuario y el correo electrónico.</string>
+    <string name="create_account_username_format_error">Usa solo letras de la A a la Z, números, puntos, guiones o guiones bajos.</string>
 
     <!-- Home -->
     <string name="home_title">Inicio</string>
