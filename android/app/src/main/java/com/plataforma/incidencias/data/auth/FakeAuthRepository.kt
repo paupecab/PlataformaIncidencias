@@ -19,6 +19,8 @@ enum class RegistrationResult {
 enum class LoginResult {
     CITIZEN_SIGNED_IN,
     INVALID_CREDENTIALS,
+    ROLE_NOT_ALLOWED,
+    CONNECTION_ERROR,
 }
 
 interface AuthRepository {
@@ -42,13 +44,13 @@ object FakeAuthRepository : AuthRepository {
     override suspend fun login(identifier: String, password: String): LoginResult {
         delay(1_000)
 
-        val knownIdentifier =
-            identifier == "usuario.nuevo" || identifier == "nuevo@example.com"
-
-        return if (knownIdentifier && password == "Prueba123") {
-            LoginResult.CITIZEN_SIGNED_IN
-        } else {
-            LoginResult.INVALID_CREDENTIALS
+        return when {
+            identifier == "sin.conexion" -> LoginResult.CONNECTION_ERROR
+            password != "Prueba123" -> LoginResult.INVALID_CREDENTIALS
+            identifier == "admin.demo" -> LoginResult.ROLE_NOT_ALLOWED
+            identifier == "usuario.nuevo" || identifier == "nuevo@example.com" ->
+                LoginResult.CITIZEN_SIGNED_IN
+            else -> LoginResult.INVALID_CREDENTIALS
         }
     }
 }

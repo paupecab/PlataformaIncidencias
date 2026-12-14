@@ -153,6 +153,10 @@ fun AccessScreen(
                                         LoginResult.CITIZEN_SIGNED_IN -> onLoginSuccess()
                                         LoginResult.INVALID_CREDENTIALS ->
                                             loginError = R.string.access_invalid_credentials_error
+                                        LoginResult.ROLE_NOT_ALLOWED ->
+                                            loginError = R.string.access_role_not_allowed_error
+                                        LoginResult.CONNECTION_ERROR ->
+                                            loginError = R.string.access_connection_error
                                     }
                                 } finally {
                                     isSigningIn = false

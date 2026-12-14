@@ -26,6 +26,8 @@
     <string name="access_password_required_error">Introduce tu contraseña</string>
     <string name="access_signing_in">Iniciando sesión…</string>
     <string name="access_invalid_credentials_error">Usuario, correo o contraseña incorrectos</string>
+    <string name="access_role_not_allowed_error">Esta cuenta no puede acceder a la aplicación ciudadana.</string>
+    <string name="access_connection_error">No se ha podido conectar. Inténtalo de nuevo.</string>
 
     <!-- Home -->
     <string name="home_title">Inicio</string>
