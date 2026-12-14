@@ -14,6 +14,8 @@ data object Home : NavKey
 
 @Serializable
 data object MyIncidents : NavKey
+@Serializable
+data object CreateIncident : NavKey
 
 @Serializable
 data class IncidentDetail(val incidentId: String) : NavKey
