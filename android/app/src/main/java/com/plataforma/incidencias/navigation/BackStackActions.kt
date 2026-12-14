@@ -14,6 +14,8 @@ fun MutableList<NavKey>.enterDemo(): Boolean {
 }
 
 fun MutableList<NavKey>.openMyIncidents(): Boolean = pushFrom(Home, MyIncidents)
+fun MutableList<NavKey>.openCreateIncident(): Boolean =
+    pushFrom(Home, CreateIncident)
 
 fun MutableList<NavKey>.openIncidentDetail(incidentId: String): Boolean =
     pushFrom(MyIncidents, IncidentDetail(incidentId))

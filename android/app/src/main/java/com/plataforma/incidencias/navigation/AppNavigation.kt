@@ -13,6 +13,7 @@ import com.plataforma.incidencias.ui.access.AccessScreen
 import com.plataforma.incidencias.ui.home.HomeScreen
 import com.plataforma.incidencias.ui.incidents.IncidentDetailScreen
 import com.plataforma.incidencias.ui.incidents.MyIncidentsScreen
+import com.plataforma.incidencias.ui.incidents.CreateIncidentScreen
 
 /**
  * Navigation container: Access → Home → My incidents → Detail.
@@ -40,7 +41,16 @@ fun AppNavigation(
                 AccessScreen(onEnterDemo = { backStack.enterDemo() })
             }
             entry<Home> {
-                HomeScreen(onOpenMyIncidents = { backStack.openMyIncidents() })
+                HomeScreen(
+                    onOpenMyIncidents = { backStack.openMyIncidents() },
+                    onOpenCreateIncident = { backStack.openCreateIncident() },
+                )
+            }
+
+            entry<CreateIncident> {
+                CreateIncidentScreen(
+                    onBack = { backStack.navigateUpFrom(CreateIncident) },
+                )
             }
             entry<MyIncidents> {
                 MyIncidentsScreen(

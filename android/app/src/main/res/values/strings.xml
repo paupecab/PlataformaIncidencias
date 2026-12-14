@@ -22,6 +22,8 @@
     <string name="incident_description">Descripción</string>
     <string name="demo_data_notice">Datos de ejemplo</string>
     <string name="navigate_back">Volver</string>
+    <string name="create_incident_title">Nueva incidencia</string>
+    <string name="create_incident_select_category">Selecciona una categoría</string>
 
     <!-- Categories -->
     <string name="category_lighting">Alumbrado</string>

@@ -25,7 +25,10 @@ import com.plataforma.incidencias.ui.components.AppTopBarStyle
 
 /** Root screen after entering the demo. No back arrow and no controls without a function (FR-006). */
 @Composable
-fun HomeScreen(onOpenMyIncidents: () -> Unit) {
+fun HomeScreen(
+    onOpenMyIncidents: () -> Unit,
+    onOpenCreateIncident: () -> Unit,
+) {
     Scaffold(topBar = { AppTopBar(title = stringResource(R.string.home_title), style = AppTopBarStyle.Branded) }) { innerPadding ->
         Column(
             modifier = Modifier
@@ -40,6 +43,14 @@ fun HomeScreen(onOpenMyIncidents: () -> Unit) {
                 text = stringResource(R.string.home_intro),
                 style = MaterialTheme.typography.bodyLarge,
             )
+            Button(
+                onClick = onOpenCreateIncident,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(text = stringResource(R.string.create_incident_title))
+            }
             Button(
                 onClick = onOpenMyIncidents,
                 modifier = Modifier
@@ -56,6 +67,9 @@ fun HomeScreen(onOpenMyIncidents: () -> Unit) {
 @Composable
 private fun HomeScreenPreview() {
     PlataformaIncidenciasTheme {
-        HomeScreen(onOpenMyIncidents = {})
+        HomeScreen(
+            onOpenMyIncidents = {},
+            onOpenCreateIncident = {},
+        )
     }
 }
