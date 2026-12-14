@@ -61,8 +61,6 @@ reintentar.
 
 ## Comprobaciones
 
-## Comprobaciones
-
 Pruebas manuales con `FakeAuthRepository`.
 
 - [x] Los campos obligatorios y el correo inválido muestran su aviso.
