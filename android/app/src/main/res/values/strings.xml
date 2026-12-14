@@ -5,6 +5,29 @@
     <!-- Access -->
     <string name="access_enter_demo">Entrar en modo demostración</string>
     <string name="access_demo_notice">Demostración con datos de ejemplo. No se comprueban credenciales.</string>
+    <string name="create_account_title">Crear cuenta</string>
+    <string name="create_account_username_label">Nombre de usuario</string>
+    <string name="create_account_username_taken_error">Este nombre de usuario ya está en uso</string>
+    <string name="create_account_email_label">Correo electrónico</string>
+    <string name="create_account_email_taken_error">Este correo electrónico ya está en uso</string>
+    <string name="create_account_password_label">Contraseña</string>
+    <string name="create_account_password_too_short_error">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="create_account_alias_label">Alias (opcional)</string>
+    <string name="create_account_required_error">Este campo es obligatorio</string>
+    <string name="create_account_email_format_error">Introduce un correo electrónico válido</string>
+    <string name="create_account_submitting">Creando cuenta…</string>
+    <string name="create_account_conflict_error">Ya existe una cuenta con alguno de estos datos. Revisa el nombre de usuario y el correo electrónico.</string>
+    <string name="create_account_username_format_error">Usa solo letras de la A a la Z, números, puntos, guiones o guiones bajos.</string>
+    <string name="access_account_created">Cuenta creada</string>
+    <string name="access_identifier_label">Usuario o correo electrónico</string>
+    <string name="access_password_label">Contraseña</string>
+    <string name="access_sign_in">Iniciar sesión</string>
+    <string name="access_identifier_required_error">Introduce tu usuario o correo electrónico</string>
+    <string name="access_password_required_error">Introduce tu contraseña</string>
+    <string name="access_signing_in">Iniciando sesión…</string>
+    <string name="access_invalid_credentials_error">Usuario, correo o contraseña incorrectos</string>
+    <string name="access_role_not_allowed_error">Esta cuenta no puede acceder a la aplicación ciudadana.</string>
+    <string name="access_connection_error">No se ha podido conectar. Inténtalo de nuevo.</string>
 
     <!-- Home -->
     <string name="home_title">Inicio</string>
