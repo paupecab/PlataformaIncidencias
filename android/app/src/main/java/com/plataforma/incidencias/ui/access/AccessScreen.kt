@@ -170,23 +170,29 @@ fun AccessScreen(
                     val label = if (isSigningIn) R.string.access_signing_in else R.string.access_sign_in
                     Text(stringResource(label))
                 }
-                Text(
-                    text = stringResource(R.string.access_demo_notice),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                Button(
-                    onClick = onEnterDemo,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp)
-                        .heightIn(min = 48.dp),
-                ) {
-                    Text(text = stringResource(R.string.access_enter_demo))
-                }
                 TextButton(onClick = onCreateAccount) {
                     Text(text = stringResource(R.string.create_account_title))
+                }
+
+                Column(
+                    modifier = Modifier.padding(top = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    TextButton(
+                        onClick = onEnterDemo,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.access_enter_demo),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.access_demo_notice),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }
