@@ -61,13 +61,17 @@ reintentar.
 
 ## Comprobaciones
 
-Pendientes de ejecutar con respuestas simuladas.
+## Comprobaciones
 
-- Los campos obligatorios y el correo inválido muestran el aviso correspondiente.
-- Atrás vuelve a Acceso y al reabrir Crear cuenta el formulario está vacío.
-- El alta correcta vuelve a Acceso con el usuario rellenado y la contraseña vacía,
-  según el comportamiento pendiente de confirmar.
-- Cada `409` simulado marca su campo. Un `409` sin campo muestra un aviso general.
-- El acceso ciudadano abre Inicio. Las credenciales incorrectas y un rol distinto
-  mantienen al usuario en Acceso.
-- Durante el envío se evita pulsar dos veces. Tras un fallo se puede reintentar.
+Pruebas manuales con `FakeAuthRepository`.
+
+- [x] Los campos obligatorios y el correo inválido muestran su aviso.
+- [x] Al volver atrás y reabrir Crear cuenta, el formulario está vacío.
+- [x] El alta correcta vuelve a Acceso con «Cuenta creada», el usuario
+  rellenado y la contraseña vacía.
+- [x] Los duplicados de usuario y correo marcan su campo. Un conflicto
+  sin campo muestra un aviso general.
+- [x] El login ciudadano abre Inicio. Las credenciales incorrectas
+  y el rol no autorizado mantienen al usuario en Acceso con su aviso.
+- [x] Un fallo de conexión conserva los campos y permite reintentar.
+- [x] El botón de envío se desactiva mientras se procesa la petición.
